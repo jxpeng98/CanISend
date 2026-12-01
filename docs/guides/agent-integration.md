@@ -64,8 +64,8 @@ embedded, integrity-checked source:
 | `canisend-application-workflow` | End-to-end orchestration and resumption over the existing tasks |
 | `canisend-workspace` | orientation, Profile interview/Evidence, Application creation, recovery |
 | `canisend-intake` | Source intake and Requirements |
-| `canisend-materials` | fit/Plan and Deliverable drafting |
-| `canisend-review-export` | review and local export |
+| `canisend-materials` | fit/Plan, Deliverable drafting and job-specific résumé and letter writing |
+| `canisend-review-export` | recruiter feedback on standalone drafts, managed review and local export |
 
 Select the model in your Host. The same five Skills work across model versions.
 

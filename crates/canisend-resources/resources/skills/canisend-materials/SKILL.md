@@ -1,11 +1,11 @@
 ---
 name: canisend-materials
-description: Draft a standalone CV, résumé, letter or statement, or plan and revise evidence-bound CanISend application materials.
+description: Tailor an industry résumé and cover letter to a job description, draft standalone CVs or statements, and plan or revise CanISend application materials.
 ---
 
 # CanISend Materials
 
-## Standalone CV or résumé
+## Standalone materials
 
 When the user asks for a CV, start with the material they supplied or authorized you to read.
 Draft in their requested language and format. Preserve the dates, titles and attribution they provide, and
@@ -18,6 +18,36 @@ user-owned workspace directory such as `inputs/cv/`. Deliver the editable draft.
 use the [Typst examples](references/typst.md), compile locally, inspect the result and return
 the source and PDF paths. If compilation fails, deliver the source and identify the failed check.
 No opportunity, Profile import, MCP connection or Application is needed for standalone authoring.
+
+## Tailor an industry application
+
+Read the job description (JD) for the work the person will do, the level of responsibility,
+explicit minimum qualifications, preferences and requested files. With only a JD, give the
+applicant a short preparation brief: which examples to gather first, what each would demonstrate,
+and which submission instructions matter. Once they supply records, match the most consequential
+criteria to concrete examples. A preference can help decide between two examples; keep an explicit
+minimum visible even when the applicant lacks evidence for it.
+
+- **CV or résumé.** Put the strongest relevant experience or project near the top. Within each
+  role, lead with a bullet showing what the applicant did, for whom, and the result they can
+  support. Use the employer's terminology where the work is equivalent. Preserve official titles,
+  dates and individual contributions. When moving from academia, translate a method, deliverable
+  or collaboration into terms the hiring team will recognize. Keep publications, teaching or
+  technical depth when they demonstrate a criterion. Condense unrelated entries. Use clear
+  headings, readable text and the requested format and length.
+- **Cover letter.** When requested by the user or posting, open with the specific role and the
+  employer's stated need. Develop one relevant example: the problem, the applicant's decision
+  or action, and what changed. Connect it to the work ahead. Use a genuine reason for interest
+  when supplied; a concrete connection to the role is sufficient. A letter can explain a career
+  transition or the judgment behind a résumé bullet. Skip repeated chronology and generic praise.
+  If the posting excludes letters, keep any user-requested practice draft outside the submission set.
+
+For example, a lab coordinator who reconciled conflicting bookings and sent a weekly schedule
+can use that detail for an operations role. Claiming a reduction in delays would require a
+record of that outcome. Use the [recruiter review](../canisend-review-export/SKILL.md) to
+check the resulting documents against the posting. For a managed Generic Pack application,
+the résumé can be the `primary-document` and a requested letter a `supporting-document`.
+Use the bound catalog, posting and confirmed Plan to determine the actual set.
 
 ## Application materials
 

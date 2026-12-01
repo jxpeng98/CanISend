@@ -10,6 +10,11 @@ Use the user's opportunity, materials and constraints, asking only for missing d
 that affect the result. Start from canonical state and the first unmet dependency.
 A repeated request or resumed conversation is not a reason to replay completed writes.
 
+For an industry job description and a request limited to tailoring a CV or cover letter,
+start with [Materials](../canisend-materials/SKILL.md). For recruiter feedback on existing
+drafts, use [Review/export](../canisend-review-export/SKILL.md) directly. Both can work
+with user-owned files before an Application exists.
+
 Use [Workspace](../canisend-workspace/SKILL.md) for connection, exact Application/Pack
 binding and shared operating rules. Read the current verified Pack catalog and actual
 CLI/MCP schemas; stale prompts and model knowledge cannot establish tool availability.

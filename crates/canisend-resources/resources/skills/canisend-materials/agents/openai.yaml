@@ -1,5 +1,5 @@
 interface:
   display_name: "CanISend Materials"
-  short_description: "Draft a CV or prepare application materials"
+  short_description: "Tailor a résumé and cover letter or draft other materials"
   brand_color: "#2563EB"
-  default_prompt: "Use $canisend-materials to draft my CV from the material I provide, or revise my selected application materials."
+  default_prompt: "Use $canisend-materials to tailor my requested documents to the opportunity using the experience I provide."

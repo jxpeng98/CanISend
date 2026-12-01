@@ -28,6 +28,29 @@ The Agent can draft a standalone CV immediately. PDF authoring uses the external
 For a CV tied to an Application, connect MCP using the printed setup instructions and continue
 with the selected Pack's evidence, review and local export workflow.
 
+## Apply for an industry role
+
+Give the Agent the job description, your current CV and any notes it may use. For example:
+
+> I'm applying for this operations role after coordinating a research lab. Tailor my CV and
+> cover letter to the posting. Read both as a recruiter: which requirement is evidenced,
+> which example is buried, and what should I clarify or cut? Apply the changes my notes support.
+
+With only the posting, ask which evidence to gather first. With drafts already written,
+ask for a recruiter review alone to get prioritized edits without changing your files.
+For a managed application, the Generic Pack supports a primary résumé and a supporting letter.
+
+For example, suppose the posting calls for weekly scheduling and supplier handoffs, requires
+written Spanish and lists SAP as preferred. The applicant reconciled bookings for three lab
+teams, sent the weekly schedule and flagged mismatches between packing slips and orders.
+Their manager handled vendor follow-up.
+
+| Where | What to do with those facts |
+| --- | --- |
+| CV, first experience bullet | “Reconciled conflicting equipment bookings for three lab teams and circulated the weekly schedule.” |
+| Cover letter | “When a packing slip did not match the order, I flagged the discrepancy to the lab manager, who handled vendor follow-up. I would bring that attention to handoffs to your operations team.” |
+| Recruiter review | Keep the scheduling example prominent. Verify written Spanish before claiming it. Ask whether the applicant personally handled any suppliers. Leave SAP off the CV if unused, and shorten unrelated poster presentations. |
+
 ## 1. Verify the binary and initialize once
 
 ```console
