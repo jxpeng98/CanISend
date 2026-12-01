@@ -1,6 +1,6 @@
 ---
 name: canisend-intake
-description: Interpret an opportunity, extract or confirm source-grounded CanISend Requirements, and correct an existing Requirement or pasted-text Source. Use Workspace for applicant Profile/Evidence imports.
+description: Extract, confirm or correct CanISend Requirements from an opportunity source.
 ---
 
 # CanISend Intake

@@ -393,6 +393,7 @@ fn write_bootstrap_mcp_configuration(
         AgentHost::Codex => ".codex/config.toml",
         AgentHost::Claude => ".mcp.json",
         AgentHost::Generic => "mcp.json",
+        AgentHost::Antigravity => ".agents/mcp_config.json",
     };
     if configuration.host != host || configuration.configuration_target != expected_target {
         return Err(DesktopCommandError::state(

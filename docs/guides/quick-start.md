@@ -10,6 +10,24 @@ CanISend is local-first. Keep every Workspace in a user-controlled private direc
 logs in, uploads, or submits an Application; every successful export receipt keeps
 `submission_performed: false`.
 
+## Start with just a CV
+
+In a source build, install the Skills into the directory you will open in your Agent:
+
+```sh
+canisend --workspace ./my-cv workspace init --host codex
+```
+
+Choose `claude` for Claude Code, `antigravity` for Google Antigravity or `generic` for
+another local Agent. Open `./my-cv` in that Host, supply your notes or existing CV, and ask:
+
+> Use my attached notes to draft a one-page English CV. Save an editable source and a PDF.
+> Keep my dates and roles as supplied and flag anything I should check.
+
+The Agent can draft a standalone CV immediately. PDF authoring uses the external Typst CLI.
+For a CV tied to an Application, connect MCP using the printed setup instructions and continue
+with the selected Pack's evidence, review and local export workflow.
+
 ## 1. Verify the binary and initialize once
 
 ```console
@@ -123,7 +141,7 @@ canisend --workspace ./my-applications evidence association list \
 
 ## 5. Install new Agent v4 host resources
 
-Codex and Claude Code use the same generated Skills and MCP operation registry:
+Codex, Claude Code and Antigravity use the same bundled Skills and MCP operation registry:
 
 ```console
 canisend --workspace ./my-applications host setup --host codex --json

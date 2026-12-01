@@ -1,6 +1,6 @@
 ---
 name: canisend-review-export
-description: Review the current CanISend material set, record dispositions, check readiness, render and verify local exports. Use Materials for substantive draft or Plan revisions.
+description: Review a CanISend application’s drafted materials and verify its local export.
 ---
 
 # CanISend Review and Export

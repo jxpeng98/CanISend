@@ -5,7 +5,7 @@ The embedded-client section documents retained experimental source; unfinished R
 and private embedded MCP remains disabled.
 
 CanISend owns validation, Pack identity, revisions, consent, storage, review, rendering, recovery,
-and audit state. Codex, Claude Code, Claude Desktop, or another Agent host owns conversation and
+and audit state. Codex, Claude Code, Antigravity, or another Agent host owns conversation and
 bounded semantic reasoning. A host must never edit `.canisend`, SQLite, immutable Blobs, or managed
 projections.
 
@@ -67,17 +67,36 @@ embedded, integrity-checked source:
 | `canisend-materials` | fit/Plan and Deliverable drafting |
 | `canisend-review-export` | review and local export |
 
-Codex receives the Skills under `.agents/skills` with generated `agents/openai.yaml` metadata.
-Claude Code receives the same `SKILL.md` bytes under `.claude/skills`. The host-specific manifest
-is `.agents/canisend-agent-v4.json` or `.claude/canisend-agent-v4.json`; it binds the product,
-protocol, Workspace format, task-model digest, every file path, and every file digest.
+Select the model in your Host. The same five Skills work across model versions.
+
+| CLI host | Project Skills | User Skills | Connect to CanISend |
+| --- | --- | --- | --- |
+| `codex` | `.agents/skills/` | `~/.agents/skills/` | Apply the printed Codex config or registration command |
+| `claude` (Claude Code) | `.claude/skills/` | `~/.claude/skills/` | Run the printed registration command from the workspace |
+| `antigravity` | `.agents/skills/` | `~/.gemini/config/skills/` | Merge the printed server entry into the workspace's `.agents/mcp_config.json` and reconnect |
+| `generic` | `skills/` | `~/skills/` | Point the Host at the installed Skills and use the printed stdio command and arguments in its MCP settings |
+
+Codex and Antigravity share the project files and a single manifest at `.agents/canisend-agent-v4.json`.
+Setup or upgrade from either refreshes both. Removing either project installation removes
+the shared Skills. Their global installations are independent. A generic Host can read
+`skills/canisend-materials/SKILL.md` explicitly if it lacks automatic Skill discovery.
+Standalone editing requires local file tools. Managed reads and writes requiring native
+consent need an MCP client with form elicitation. On a client without forms, those operations
+stop. See the [Codex](https://learn.chatgpt.com/docs/build-skills),
+[Claude Code](https://code.claude.com/docs/en/skills) and
+[Antigravity](https://antigravity.google/docs/skills) discovery rules.
+
+In Antigravity, open `/mcp` in the workspace session and inspect the server. The installed
+CLI's `agy mcp list` can show only user-level registrations. For an explicitly user-wide
+registration, `agy mcp add canisend -- /absolute/path/to/canisend --workspace /absolute/path/to/workspace mcp serve`
+binds that server name to one workspace across projects. [Antigravity MCP setup](https://antigravity.google/docs/mcp)
 
 Install and update are idempotent within v4. CanISend replaces only bytes recorded by the current
 manifest, refuses user-modified or unmanaged paths, and performs a complete digest preflight before
 uninstalling. Host setup never writes inside `.canisend`.
 
 The Materials Skill owns the exact Typst Preview versions and CV, cover-letter and statement APIs.
-Bundled Codex, Claude and generic Host guides link to that Skill instead of copying version pins
+Bundled Host guides link to that Skill instead of copying version pins
 or examples. See the [template guide](typst-templates.md). After replacing the CLI,
 `workspace upgrade` refreshes project Skills and their template instructions; reconnect the Host
 and reread the installed Skill before continuing. With no installed project Skills, use
@@ -92,7 +111,7 @@ uses create-new semantics and never overwrites or merges a host file. Selecting 
 App-only Workspace; host resources can be installed later.
 
 The standalone CLI provides the same setup path without opening the App. `setup` installs the
-managed Skills and returns the exact MCP registration command and configuration snippet. It does
+managed Skills and returns the MCP configuration snippet and an available registration command. It does
 not merge host configuration automatically:
 
 ```console

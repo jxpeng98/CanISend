@@ -1,5 +1,5 @@
 interface:
   display_name: "CanISend Materials"
-  short_description: "Plan and draft evidence-bound Deliverables"
+  short_description: "Draft a CV or prepare application materials"
   brand_color: "#2563EB"
-  default_prompt: "Use $canisend-materials to plan, draft or revise this Application’s materials."
+  default_prompt: "Use $canisend-materials to draft my CV from the material I provide, or revise my selected application materials."

@@ -31,10 +31,13 @@ Use one of the following snippets in each file, after its profile definition. Fo
 one column for academic applications and reliable PDF reading order:
 
 ```typst
-#import "@preview/modernpro-cv:2.1.2": cv, section, summary
+#import "@preview/modernpro-cv:2.1.2": cv, section, entry
 #show: cv.with(profile: profile, theme: (font: "Libertinus Serif"), options: (last-updated: false))
-#section("Research Profile")
-#summary[Replace with a reviewed research summary.]
+#section("Experience")
+#entry(
+  title: [Research Assistant], right: [2023–2025], meta: [Example Lab],
+  details: [Cleaned survey records and documented the team's data dictionary.],
+)
 ```
 
 For a cover letter, supply reviewed recipient values and write short paragraphs:

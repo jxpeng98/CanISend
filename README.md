@@ -73,6 +73,12 @@ For Claude Code, replace `--host codex` with `--host claude`.
 and reconnect to load the CanISend tools. Setup installs Skills; registration connects the tools.
 The desktop App is optional. See [Agent integration](docs/guides/agent-integration.md) if needed.
 
+**For a CV on its own**, open the workspace in your Agent, supply your notes or existing CV
+and ask: “Make a one-page CV from these notes. Save an editable draft and a PDF.”
+The development source supports this shortcut with Codex, Claude Code, Google Antigravity
+(`--host antigravity`) and generic local Hosts. See the [CV quick start](docs/guides/quick-start.md#start-with-just-a-cv)
+for the one-command setup and PDF requirements.
+
 Provide the opportunity text and your relevant records, then ask:
 
 > Use CanISend to prepare my application for this opportunity. Identify the requirements and

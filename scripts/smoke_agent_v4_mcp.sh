@@ -228,7 +228,7 @@ jq -e \
     and ($status.data.skills.skills | map(del(.resource_version)) | sort_by(.id)) == [
       {"file_count": 2, "id": "canisend-application-workflow", "installed_file_count": 2, "state": "up-to-date"},
       {"file_count": 2, "id": "canisend-intake", "installed_file_count": 2, "state": "up-to-date"},
-      {"file_count": 2, "id": "canisend-materials", "installed_file_count": 2, "state": "up-to-date"},
+      {"file_count": 3, "id": "canisend-materials", "installed_file_count": 3, "state": "up-to-date"},
       {"file_count": 2, "id": "canisend-review-export", "installed_file_count": 2, "state": "up-to-date"},
       {"file_count": 2, "id": "canisend-workspace", "installed_file_count": 2, "state": "up-to-date"}
     ]
@@ -242,7 +242,7 @@ jq -e \
     and $manifest.host == "codex"
     and ($manifest.task_resource_model_sha256 | test("^[0-9a-f]{64}$"))
     and $manifest.files == $setup.data.skills.files
-    and ($manifest.files | length) == 10
+    and ($manifest.files | length) == 11
     and ($manifest.files | all(.[];
       .resource_version == $catalog[.resource_id].version
       and .size == $catalog[.resource_id].size
@@ -257,6 +257,7 @@ jq -e \
       "skill.canisend-intake.openai",
       "skill.canisend-materials",
       "skill.canisend-materials.openai",
+      "skill.canisend-materials.typst",
       "skill.canisend-review-export",
       "skill.canisend-review-export.openai",
       "skill.canisend-workspace",

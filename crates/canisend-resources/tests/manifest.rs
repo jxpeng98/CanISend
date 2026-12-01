@@ -362,7 +362,12 @@ fn host_packs_are_self_contained_versioned_and_integrity_manifested() {
         std::env::temp_dir().join(format!("canisend-agent-pack-test-{}", std::process::id()));
     let _ = fs::remove_dir_all(&parent);
     fs::create_dir(&parent).expect("pack test parent");
-    for host in [AgentHost::Codex, AgentHost::Claude, AgentHost::Generic] {
+    for host in [
+        AgentHost::Codex,
+        AgentHost::Claude,
+        AgentHost::Antigravity,
+        AgentHost::Generic,
+    ] {
         let root = parent.join(host.as_str());
         let exported = export_agent_pack(host, &root).expect("agent pack");
         let manifest: AgentPackManifest =
@@ -377,10 +382,14 @@ fn host_packs_are_self_contained_versioned_and_integrity_manifested() {
             manifest.task_resource_model_sha256,
             get(ResourceId::AgentV4TaskResourceModel).descriptor.sha256
         );
-        let expected_files = if host == AgentHost::Codex { 22 } else { 17 };
+        let expected_files = if matches!(host, AgentHost::Codex | AgentHost::Antigravity) {
+            23
+        } else {
+            18
+        };
         assert_eq!(manifest.files.len(), expected_files);
         let skill_root = match host {
-            AgentHost::Codex => ".agents/skills",
+            AgentHost::Codex | AgentHost::Antigravity => ".agents/skills",
             AgentHost::Claude => ".claude/skills",
             AgentHost::Generic => "skills",
         };
@@ -393,7 +402,7 @@ fn host_packs_are_self_contained_versioned_and_integrity_manifested() {
             root.join(skill_root)
                 .join("canisend-workspace/agents/openai.yaml")
                 .is_file(),
-            host == AgentHost::Codex
+            matches!(host, AgentHost::Codex | AgentHost::Antigravity)
         );
         for entry in &manifest.files {
             let bytes = fs::read(root.join(&entry.path)).expect("pack file");
@@ -537,7 +546,7 @@ fn agent_skills_install_is_idempotent_upgradeable_and_edit_safe() {
 
     let installed = install_agent_skills(AgentHost::Codex, &root).expect("install skills");
     assert_eq!(installed.state, AgentSkillsInstallState::Installed);
-    assert_eq!(installed.files.len(), 10);
+    assert_eq!(installed.files.len(), 11);
     assert!(
         root.join(".agents/skills/canisend-workspace/SKILL.md")
             .is_file()
@@ -576,7 +585,7 @@ fn agent_skills_install_is_idempotent_upgradeable_and_edit_safe() {
             true
         }
     });
-    assert_eq!(four_skill_manifest.files.len(), 8);
+    assert_eq!(four_skill_manifest.files.len(), 9);
     fs::write(
         &installed.manifest_path,
         serde_json::to_vec(&four_skill_manifest).unwrap(),
@@ -651,7 +660,7 @@ fn agent_skills_install_is_idempotent_upgradeable_and_edit_safe() {
     fs::create_dir(&claude_root).expect("Claude root");
     let claude =
         install_agent_skills(AgentHost::Claude, &claude_root).expect("Claude skills install");
-    assert_eq!(claude.files.len(), 5);
+    assert_eq!(claude.files.len(), 6);
     assert!(
         claude_root
             .join(".claude/skills/canisend-workspace/SKILL.md")
@@ -665,18 +674,18 @@ fn agent_skills_install_is_idempotent_upgradeable_and_edit_safe() {
     let claude_status =
         inspect_agent_skills(AgentHost::Claude, &claude_root).expect("Claude skills status");
     assert_eq!(claude_status.state, AgentSkillsStatusState::UpToDate);
-    assert!(
-        claude_status
-            .skills
-            .iter()
-            .all(|skill| skill.file_count == 1
-                && skill.installed_file_count == 1
-                && skill.state == AgentSkillsStatusState::UpToDate)
-    );
+    assert!(claude_status.skills.iter().all(|skill| skill.file_count
+        == if skill.id == "canisend-materials" {
+            2
+        } else {
+            1
+        }
+        && skill.installed_file_count == skill.file_count
+        && skill.state == AgentSkillsStatusState::UpToDate));
     let removed =
         uninstall_agent_skills(AgentHost::Claude, &claude_root).expect("remove Claude skills");
     assert_eq!(removed.state, AgentSkillsUninstallState::Removed);
-    assert_eq!(removed.removed_files, 5);
+    assert_eq!(removed.removed_files, 6);
     assert!(!claude.manifest_path.exists());
     assert_eq!(
         inspect_agent_skills(AgentHost::Claude, &claude_root)

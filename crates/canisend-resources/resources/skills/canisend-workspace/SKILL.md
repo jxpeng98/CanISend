@@ -1,6 +1,6 @@
 ---
 name: canisend-workspace
-description: Build or resume a Profile through conversation when the user has no prepared materials; set up, connect or recover a CanISend Workspace, import sources and confirm Evidence. Supplies shared state and consent rules for CanISend stage Skills.
+description: Set up or recover CanISend, interview for a reusable Profile, import sources and confirm Evidence.
 ---
 
 # CanISend Workspace
@@ -53,10 +53,8 @@ Profile conversation and user-owned draft preparation can start before an Applic
 ## Setup and upgrade
 
 Initialize with `canisend --workspace PATH workspace init --host codex --json`
-(or `--host claude`); omit `--host` for no Skills. Codex project Skills live in
-`.agents/skills`, Claude's in `.claude/skills`; `--scope global` selects the user home.
-Use the user's chosen Host/scope. The returned MCP registration command still needs
-running in that Host; installed Skills or status `ready` do not prove a connection.
+(also `claude`, `antigravity` or `generic`); omit `--host` for no Skills in JSON mode.
+Use the user's chosen Host/scope. Apply the returned MCP registration command or merge the snippet in the indicated Host config; installed Skills or status `ready` do not prove a connection.
 
 For first-use permission guidance, a human can run `host setup --host codex --guided`
 in a terminal. Scripts use `host setup|status --host codex --permission-profile strict|guarded
@@ -81,30 +79,13 @@ Use the `profile-evidence` task when the user has no CV, files or prepared Profi
 or wants to continue an unfinished interview. Do not require a job advert or create
 a placeholder Application. A reusable Profile can precede any concrete opportunity.
 
-### Interview and factual review
-
-- Establish the intended application family, career stage, field and preferred language
-  from available context. Ask only for what is missing. Start with a small round of
-  one to three questions; adapt later rounds rather than presenting a complete form.
-- Explore the most relevant experience first. For research and teaching applicants, possible
-  modules are education, research/projects, publications, teaching/mentoring and
-  service. For other applicants, use their goals and the verified Pack vocabulary
-  when available. Skip inapplicable modules and respect declined questions.
-- For each experience, clarify dates, the user's role, actions and outcomes. Preserve
-  approximate dates and qualifications. Ask for numbers or supporting records only
-  when useful; absence of records does not prevent recording an honest self-report.
-- After a useful group of answers, present a short factual summary for correction.
-  Keep proposed facts, user-confirmed self-reports, future intentions and unresolved
-  gaps distinct. Mark an extracted fact confirmed only after the user verifies that
-  summary or supplies an explicit correction. Silence and approval of a file write
-  do not confirm the facts. Do not promote self-reports to externally verified claims.
-- Unknown information stays in the gap list. Do not infer degrees, achievements,
-  publications, dates, metrics or personal details to complete a template. Explain
-  conflicts and ask which account is correct before using either as a confirmed fact.
-- Offer a first usable Profile once there is meaningful confirmed content; do not
-  require every module to be complete. Ask for the verified Pack's required identity
-  fields, such as name and email, when preparing its material set. They are not
-  prerequisites for starting the interview.
+For a CV from existing material, use [Materials](../canisend-materials/SKILL.md).
+For a reusable Profile, start with what the user already supplied. Ask one to three questions
+about the experience most relevant to their goal. Capture dates, their role, actions and outcomes.
+Skip declined topics. Show a short factual summary for correction or confirmation before recording
+it in the Profile. Preserve approximate dates and distinguish self-reports, external records,
+intentions and gaps. Ask about a conflict only if it affects the result. Save the first useful
+Profile once enough facts are confirmed; request Pack-required fields when preparing that material set.
 
 ### Persistent, editable drafts
 
