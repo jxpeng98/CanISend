@@ -23,6 +23,7 @@ ignore = [
     { id = "RUSTSEC-2024-0419", reason = "unmaintained gtk3-macros is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI" },
     { id = "RUSTSEC-2024-0420", reason = "unmaintained gtk-sys is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI" },
     { id = "RUSTSEC-2024-0436", reason = "unmaintained paste is a transitive Typst compile-time macro dependency with no runtime input surface" },
+    { id = "RUSTSEC-2024-0449", reason = "unmaintained unsafe-libyaml is linked through Typst and Hayagriva; the managed renderer accepts structured document data and provides no YAML or bibliography input" },
     { id = "RUSTSEC-2025-0075", reason = "unmaintained unic-char-range is pinned by Tauri urlpattern; only checked-in Tauri capability and application patterns are accepted" },
     { id = "RUSTSEC-2025-0080", reason = "unmaintained unic-common is pinned by Tauri urlpattern; only checked-in Tauri capability and application patterns are accepted" },
     { id = "RUSTSEC-2025-0081", reason = "unmaintained unic-char-property is pinned by Tauri urlpattern; only checked-in Tauri capability and application patterns are accepted" },
@@ -33,6 +34,7 @@ ignore = [
     { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38.4 is compiled only through Typst bibliography support; CanISend accepts no bibliography, CSL, or XML render input and the fixed projector never invokes that helper" },
     { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38.4 is compiled only through Typst bibliography support; CanISend accepts no bibliography, CSL, or XML render input and the fixed projector never invokes namespace parsing" },
     { id = "RUSTSEC-2026-0206", reason = "unmaintained rustybuzz shapes only embedded, release-verified fonts; no user font discovery is enabled" },
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained chrono remains in the CLI through rmcp, feed-rs and Typst dependencies, including parsing feed timestamps" },
 ]
 
 [licenses]

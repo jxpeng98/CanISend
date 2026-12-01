@@ -150,6 +150,17 @@
       "upstream_tracking": "https://github.com/dtolnay/paste"
     },
     {
+      "advisory_id": "RUSTSEC-2024-0449",
+      "kind": "unmaintained",
+      "owner": "CanISend maintainer",
+      "reachability": "unmaintained unsafe-libyaml is linked through Typst and Hayagriva; the managed renderer accepts structured document data and provides no YAML or bibliography input",
+      "reviewed_on": "2026-12-01",
+      "review_by": "2026-12-15",
+      "expires_on": "2026-12-16",
+      "removal_condition": "Remove when the Typst dependency graph drops unsafe-libyaml, or reassess before accepting YAML or bibliography input.",
+      "upstream_tracking": "https://github.com/dtolnay/unsafe-libyaml"
+    },
+    {
       "advisory_id": "RUSTSEC-2025-0075",
       "kind": "unmaintained",
       "owner": "CanISend maintainer",
@@ -258,6 +269,17 @@
       "expires_on": "2026-12-16",
       "removal_condition": "Remove when Typst adopts a maintained shaper; invalidate before enabling user-selected fonts.",
       "upstream_tracking": "https://github.com/harfbuzz/rustybuzz/issues/166"
+    },
+    {
+      "advisory_id": "RUSTSEC-2026-0543",
+      "kind": "unmaintained",
+      "owner": "CanISend maintainer",
+      "reachability": "unmaintained chrono remains in the CLI through rmcp, feed-rs and Typst dependencies, including parsing feed timestamps",
+      "reviewed_on": "2026-12-01",
+      "review_by": "2026-12-15",
+      "expires_on": "2026-12-16",
+      "removal_condition": "Remove when maintained upstream dependencies replace chrono, or reassess immediately on a vulnerability advisory affecting the locked version.",
+      "upstream_tracking": "https://github.com/chronotope/chrono/issues/1768"
     }
   ]
 }
