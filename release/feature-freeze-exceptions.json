@@ -1099,6 +1099,15 @@
         "release/dependency-advisory-exceptions.json"
       ],
       "reason": "Update the affected SQLite, MCP and networking dependencies for the registry release, adapt the backup progress argument and rebind the existing bounded reviews to the new Cargo lock."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "f1cd301d9aa642a8ec293df501f14224d34b9e1b",
+      "paths": [
+        "deny.toml",
+        "release/dependency-advisory-exceptions.json"
+      ],
+      "reason": "Record the two approved maintenance advisories in the lock-bound dependency policy for the registry beta, with upstream tracking and a December 16 expiry."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
