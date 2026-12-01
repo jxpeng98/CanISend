@@ -337,7 +337,7 @@ enum HostCommand {
     Setup(HostSetupArgs),
     /// Show Skills status and MCP setup instructions.
     Status(HostConfigurationArgs),
-    /// Remove unmodified CanISend Skills; keep Host configuration.
+    /// Remove managed Skills. Codex and Antigravity share project Skills.
     Remove(HostRemoveArgs),
 }
 
@@ -345,6 +345,7 @@ enum HostCommand {
 enum HostArgument {
     Codex,
     Claude,
+    Antigravity,
     Generic,
 }
 
@@ -353,6 +354,7 @@ impl From<HostArgument> for AgentHost {
         match value {
             HostArgument::Codex => Self::Codex,
             HostArgument::Claude => Self::Claude,
+            HostArgument::Antigravity => Self::Antigravity,
             HostArgument::Generic => Self::Generic,
         }
     }
@@ -413,7 +415,7 @@ struct WorkspaceBackupArgs {
 
 #[derive(Debug, Args)]
 struct WorkspaceInitArgs {
-    /// Install Skills for codex, claude or generic.
+    /// Install Skills for the selected Agent host.
     #[arg(long, value_enum, conflicts_with = "no_skills")]
     host: Option<HostArgument>,
     /// Skills location; defaults to project when --host is supplied.
@@ -1099,7 +1101,7 @@ fn workspace_init(
         output.response.data.as_mut().expect("initialization data")["host_setup"] =
             setup.response.data.expect("host setup data");
     } else {
-        let guidance = "Skills were not installed by this invocation. Run host setup --host codex (or claude); project scope uses <workspace>/.agents/skills or .claude/skills. Add --scope global for the corresponding directory in your home. Existing installations are preserved.";
+        let guidance = "Skills were not installed by this invocation. Run host setup --host codex, claude, antigravity or generic; project scope installs into the selected Host’s Skills directory. Add --scope global for the corresponding directory in your home. Existing installations are preserved.";
         output.response.next_actions.push(NextAction {
             action: "host.setup".to_owned(),
             description: guidance.to_owned(),
@@ -1130,7 +1132,7 @@ fn workspace_upgrade(
     }
     if data.skills.is_empty() {
         human.push(
-            "No project Skills installed. Add --host codex (or claude) to install them.".to_owned(),
+            "No project Skills installed. Add --host codex, claude, antigravity or generic to install them.".to_owned(),
         );
     }
     human.push("Reconnect your Host to load the updated Skills and tools. If the executable path changed, run host setup for its new MCP registration command. Global Skills use host setup --scope global.".to_owned());
@@ -1157,7 +1159,17 @@ fn prompt_init_skills(
             Path::new(home).display()
         );
     }
-    eprint!("  0. Skip [default]\nChoose [0-4]: ");
+    eprintln!(
+        "  5. Antigravity, project (shared with Codex): {}/.agents/skills",
+        root.display()
+    );
+    if let Some(home) = home.as_ref() {
+        eprintln!(
+            "  6. Antigravity, user: {}/.gemini/config/skills",
+            Path::new(home).display()
+        );
+    }
+    eprint!("  0. Skip [default]\nChoose an option: ");
     let read = || -> std::io::Result<String> {
         std::io::stderr().flush()?;
         let mut answer = String::new();
@@ -1174,6 +1186,10 @@ fn prompt_init_skills(
         "" | "0" => None,
         "1" => Some((HostArgument::Codex, AgentSkillsScopeArgument::Project)),
         "2" => Some((HostArgument::Claude, AgentSkillsScopeArgument::Project)),
+        "5" => Some((HostArgument::Antigravity, AgentSkillsScopeArgument::Project)),
+        "6" if home.is_some() => {
+            Some((HostArgument::Antigravity, AgentSkillsScopeArgument::Global))
+        }
         "3" if home.is_some() => Some((HostArgument::Codex, AgentSkillsScopeArgument::Global)),
         "4" if home.is_some() => Some((HostArgument::Claude, AgentSkillsScopeArgument::Global)),
         _ => {

@@ -1,14 +1,53 @@
 ---
 name: canisend-review-export
-description: Review the current CanISend material set, record dispositions, check readiness, render and verify local exports. Use Materials for substantive draft or Plan revisions.
+description: Review a CV and cover letter against an industry job description from a recruiter's perspective, or review and export a managed CanISend application.
 ---
 
 # CanISend Review and Export
 
-Tasks: `review`, `export`. Use [Workspace](../canisend-workspace/SKILL.md) for shared
-state, consent and recovery rules. Bind review to the current Application snapshot.
+Use supplied drafts for standalone feedback. For stored CanISend materials, bind the
+Application and use its consented read operations before inspecting the text.
 
-## Review
+## Recruiter review for an industry role
+
+Read the CV and letter as the recruiter would see them. First identify the role, the strongest
+visible evidence for its core work and any explicit minimum you cannot verify from the documents.
+Then compare those impressions with the JD and the applicant's authorized records. A fact in
+their notes can support an edit even if the recruiter cannot yet see it in the CV.
+
+Prioritize the few changes that would most affect a screen. For each, name the JD criterion,
+point to the specific line or missing evidence, and say what to do:
+
+- **Keep or move up** a convincing example that a reader might miss. Explain what it proves.
+- **Add or clarify** a supported detail. Give replacement wording when the records allow it.
+  If a fact is unknown, ask the specific question that would resolve it. If the applicant
+  confirms a required qualification is unmet, flag the gap plainly. Treat adjacent experience
+  as transferable and preferred qualifications as optional.
+- **Cut or shorten** repetition, generic claims or unrelated detail. Identify what deserves
+  that space. Check that the letter adds context and agrees with the CV on dates, scope and outcomes.
+
+For example, if a posting asks for cross-team delivery, the CV says “supported reporting”
+and the applicant's notes say they coordinated weekly reporting across three teams, use
+“Coordinated weekly reporting across three teams.” Ask about the outcome only if it would
+materially strengthen the example. Leave out unverified savings, team leadership or tools.
+
+End with a decision the applicant can act on: send the current draft, make a named edit
+before sending, or confirm a specific eligibility requirement. Explain which evidence
+drives that advice. A missing preference alone need not hold up a submission. For a
+confirmed gap, suggest a concrete way to build evidence for a future opening when relevant.
+
+With only a JD, offer preparation priorities through [Materials](../canisend-materials/SKILL.md).
+With drafts alone, review clarity and ask for the posting before assessing role-specific fit.
+Base the assessment on job-related evidence. Avoid inferred personal traits, numerical ATS scores
+or predictions of the employer's shortlist. For feedback alone, return the review in chat.
+When revisions are requested, apply supported edits and show the revised text or files.
+
+## Managed review and export
+
+Tasks: `review`, `export`. Use [Workspace](../canisend-workspace/SKILL.md) for shared state,
+consent and recovery rules. Bind the managed review to the current Application snapshot.
+
+### Review
 
 Compare the set against confirmed Requirements, Evidence and Plan: criterion coverage,
 supported wording, source-backed length/language/format limits, and consistent names, dates,
@@ -32,7 +71,7 @@ supports the claim, and `intent`/`non-factual` must not hide factual assertions.
 approval. Repair a rejected draft through Materials and preview review again; approval cannot
 waive a validator. Historical plain-text drafts need structured revision for validated export.
 
-## Local export and verification
+### Local export and verification
 
 Require current readiness. `request_private_export` requests separate export consent; preview
 the exact material set, formats, destination and replacement behavior, then request native

@@ -5,14 +5,13 @@ chooses its own Workflow Pack; the Workspace itself has no mode.
 
 ## Start here
 
-1. If Skills were not installed during initialization, run
-   `canisend --workspace . host setup --host codex` (or `--host claude`). Project scope installs
-   into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Use `--scope global`
-   only when you want these Skills available across projects in your user home directory.
-2. Run the MCP registration command returned by setup, then open this Workspace in the selected
-   Host and reconnect/discover its tools. `host status` checks managed resources, not a live MCP
-   connection. Use `canisend-application-workflow` for a complete application, or
-   `canisend-workspace` to build your Profile and manage this Workspace.
+1. Install Skills with `canisend --workspace . host setup --host HOST` if needed.
+   Select `codex`, `claude`, `antigravity` or `generic` and open this Workspace in your Host.
+   Codex and Antigravity share project Skills. Global Skills use `--scope global`.
+2. For a standalone CV, give your Agent notes or an existing CV and ask for an editable draft.
+   Ask for a PDF to compile it with the external Typst CLI. For managed application work,
+   apply the printed MCP registration command or configuration snippet, reconnect and
+   use `canisend-application-workflow`.
 3. If you have no prepared Profile, ask the Host: "Use canisend-workspace to help me build my
    Profile through conversation. Ask a few questions at a time, show me factual summaries to
    review, and save my progress." You can start before choosing an opportunity or Application.

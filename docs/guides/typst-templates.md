@@ -13,7 +13,7 @@ import; change it only during a reviewed upgrade, then compile and inspect the a
 
 | Material | Package import | Entry point |
 | --- | --- | --- |
-| Academic CV | `@preview/modernpro-cv:2.1.2` | `cv` |
+| CV or industry résumé | `@preview/modernpro-cv:2.1.2` | `cv` |
 | Cover letter | `@preview/modernpro-coverletter:1.0.3` | `coverletter` |
 | Research or teaching statement | `@preview/modernpro-coverletter:1.0.3` | `statement` |
 
@@ -28,13 +28,16 @@ syntax examples, not applicant facts; replace them with user-reviewed informatio
 ```
 
 Use one of the following snippets in each file, after its profile definition. For a CV, prefer
-one column for academic applications and reliable PDF reading order:
+one column with a clear PDF reading order:
 
 ```typst
-#import "@preview/modernpro-cv:2.1.2": cv, section, summary
+#import "@preview/modernpro-cv:2.1.2": cv, section, entry
 #show: cv.with(profile: profile, theme: (font: "Libertinus Serif"), options: (last-updated: false))
-#section("Research Profile")
-#summary[Replace with a reviewed research summary.]
+#section("Experience")
+#entry(
+  title: [Research Assistant], right: [2023–2025], meta: [Example Lab],
+  details: [Cleaned survey records and documented the team's data dictionary.],
+)
 ```
 
 For a cover letter, supply reviewed recipient values and write short paragraphs:
@@ -43,7 +46,7 @@ For a cover letter, supply reviewed recipient values and write short paragraphs:
 #import "@preview/modernpro-coverletter:1.0.3": coverletter
 #show: coverletter.with(
   profile: profile,
-  recipient: (organization: [Fictional Institution], greeting: [Dear Search Committee,]),
+  recipient: (organization: [Example Organization], greeting: [Dear Hiring Team,]),
   theme: (font: "Libertinus Serif"),
 )
 Replace with reviewed letter text.

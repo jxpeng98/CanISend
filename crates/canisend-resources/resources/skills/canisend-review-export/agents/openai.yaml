@@ -1,5 +1,5 @@
 interface:
   display_name: "CanISend Review and Export"
-  short_description: "Review and export evidence-bound Deliverables"
+  short_description: "Review industry applications or verify managed exports"
   brand_color: "#2563EB"
-  default_prompt: "Use $canisend-review-export to review and export this Application without submitting it."
+  default_prompt: "Use $canisend-review-export to review my drafts against the posting and identify the most important changes before I send them."

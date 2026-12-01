@@ -1,6 +1,6 @@
 ---
 name: canisend-application-workflow
-description: Prepare or resume a complete CanISend application, assess its progress and coordinate evidence, drafts, review and local delivery. Use a stage Skill directly for an isolated edit or operation.
+description: Prepare or resume a complete evidence-bound CanISend application across stages.
 ---
 
 # CanISend Application Workflow
@@ -9,6 +9,11 @@ Coordinate the existing stages; do not create another task model or progress dat
 Use the user's opportunity, materials and constraints, asking only for missing decisions
 that affect the result. Start from canonical state and the first unmet dependency.
 A repeated request or resumed conversation is not a reason to replay completed writes.
+
+For an industry job description and a request limited to tailoring a CV or cover letter,
+start with [Materials](../canisend-materials/SKILL.md). For recruiter feedback on existing
+drafts, use [Review/export](../canisend-review-export/SKILL.md) directly. Both can work
+with user-owned files before an Application exists.
 
 Use [Workspace](../canisend-workspace/SKILL.md) for connection, exact Application/Pack
 binding and shared operating rules. Read the current verified Pack catalog and actual
@@ -28,7 +33,10 @@ They can build reusable user-owned drafts before selecting an opportunity or App
 Resume those drafts and canonical imports rather than starting a second interview.
 An input correction invalidates affected downstream work; retain unaffected work and history.
 
-For existing local tasks, read their current metadata before duplicating effort. Supported
+For a material set, the Host can use an available local worker to draft candidate text or
+check coverage while the lead agent reconciles claims across documents. Give workers only
+inputs within the granted read scope. Keep previews, consent and commits in the owning
+session. For existing local tasks, read their metadata before duplicating effort. Supported
 worker handoff carries candidate references, not approval tokens. The reviewer binds the
 exact task generation and candidate digest; only the supported complete initial material-set
 candidate can enter the draft preview.

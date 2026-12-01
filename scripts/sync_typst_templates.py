@@ -19,43 +19,26 @@ MARKER = "// CanISend offline adapter."
 GUIDANCE_START = "<!-- canisend:typst-preview:start -->"
 GUIDANCE_END = "<!-- canisend:typst-preview:end -->"
 HOST_GUIDES = {
+    "agent.antigravity.guide": ("antigravity", ".agents/skills"),
     "agent.codex.guide": ("codex", ".agents/skills"),
     "agent.claude.guide": ("claude", ".claude/skills"),
     "agent.generic.guide": ("generic", "skills"),
 }
 GUIDANCE_RESOURCES = {
     *HOST_GUIDES,
-    "skill.canisend-materials",
+    "skill.canisend-materials.typst",
 }
 
 
 def agent_guidance(host, skill_root):
-    return f'''## Authoring guidance and upgrades
+    return f'''## Authoring and upgrades
 
-For CanISend authoring, read the installed [canisend-materials Skill]({skill_root}/canisend-materials/SKILL.md).
-Its template guidance supplies the exact Typst Preview package versions, entry points and
-CV, cover-letter and statement examples. Load it again after a CLI/Workspace upgrade or Host
-reconnection; use its current versions rather than remembered imports or copied Agent examples.
-If the user chose global Skills, read the Materials Skill from that installation instead.
-
-After backing up the Workspace and installing the new CLI, run
-`canisend --workspace PATH workspace upgrade` to refresh existing project Skills.
-If this Host's Skills are absent, use `canisend --workspace PATH workspace upgrade --host {host}`
-to install them. Global Skills use `canisend --workspace PATH host setup --host {host} --scope global`.
-Check `canisend --workspace PATH host status --host {host}` (with `--scope global` for global Skills)
-and reconnect the Host before continuing. If managed files were edited or are unmanaged,
-preserve the customizations and resolve the reported conflict; never force-update them.
-
-For user-owned Typst documents, keep exact imports and review any version change by compiling
-and inspecting the affected PDFs. No template repository checkout is needed. CanISend-managed
-Deliverables retain their exact bound Pack templates, structured review and guarded export;
-the embedded renderer works offline and does not compile arbitrary Preview imports.
-
-This Agent guide is a durable pointer, not a copy of the template pins. Setup and Workspace
-upgrade preserve user-owned `AGENTS.md` and `CLAUDE.md`. When adopting this guide, review its
-merge into user guidance. An exported Agent pack's bundled resources remain snapshots;
-use the selected Workspace/Host's managed Skill installation for ongoing work. Regenerate the
-pack when its protocol or workflow instructions change.
+For a standalone CV, letter or statement, use the installed [Materials Skill]({skill_root}/canisend-materials/SKILL.md).
+It links to the current Typst imports and examples. Use the globally installed Skill if you chose global scope.
+After a binary upgrade, refresh project Skills with `canisend --workspace PATH workspace upgrade`.
+To install missing Skills use `workspace upgrade --host {host}`; for global Skills use
+`host setup --host {host} --scope global`. Check `host status --host {host}` in the same scope and reconnect.
+Keep user edits when setup reports a conflict. Exported Agent packs are snapshots; regenerate them after workflow changes.
 '''
 
 
@@ -70,7 +53,7 @@ import; change it only during a reviewed upgrade, then compile and inspect the a
 
 | Material | Package import | Entry point |
 | --- | --- | --- |
-| Academic CV | `@preview/modernpro-cv:{cv}` | `cv` |
+| CV or industry résumé | `@preview/modernpro-cv:{cv}` | `cv` |
 | Cover letter | `@preview/modernpro-coverletter:{letter}` | `coverletter` |
 | Research or teaching statement | `@preview/modernpro-coverletter:{letter}` | `statement` |
 
@@ -85,13 +68,16 @@ syntax examples, not applicant facts; replace them with user-reviewed informatio
 ```
 
 Use one of the following snippets in each file, after its profile definition. For a CV, prefer
-one column for academic applications and reliable PDF reading order:
+one column with a clear PDF reading order:
 
 ```typst
-#import "@preview/modernpro-cv:{cv}": cv, section, summary
+#import "@preview/modernpro-cv:{cv}": cv, section, entry
 #show: cv.with(profile: profile, theme: (font: "Libertinus Serif"), options: (last-updated: false))
-#section("Research Profile")
-#summary[Replace with a reviewed research summary.]
+#section("Experience")
+#entry(
+  title: [Research Assistant], right: [2023–2025], meta: [Example Lab],
+  details: [Cleaned survey records and documented the team's data dictionary.],
+)
 ```
 
 For a cover letter, supply reviewed recipient values and write short paragraphs:
@@ -100,7 +86,7 @@ For a cover letter, supply reviewed recipient values and write short paragraphs:
 #import "@preview/modernpro-coverletter:{letter}": coverletter
 #show: coverletter.with(
   profile: profile,
-  recipient: (organization: [Fictional Institution], greeting: [Dear Search Committee,]),
+  recipient: (organization: [Example Organization], greeting: [Dear Hiring Team,]),
   theme: (font: "Libertinus Serif"),
 )
 Replace with reviewed letter text.

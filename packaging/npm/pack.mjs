@@ -109,9 +109,11 @@ Initialization prints an MCP registration command for your installation. Run tha
 
 The registration command points directly to the Rust executable. With npm, its path includes \`node_modules/canisend/native/...\`; \`node_modules\` is the installation directory, and the MCP server itself runs without Node. \`Agent v4\` identifies the integration protocol, separately from the package version shown by \`canisend version\`.
 
-For Claude Code, use \`--host claude\`. Use \`--no-skills\` to initialize without Skills, or add \`--scope global\` with a host to install them for your user account. For an existing Workspace, use \`workspace upgrade\` to refresh installed project Skills, or add \`--host codex\` to install them.
+Choose \`--host claude\` for Claude Code, \`--host antigravity\` for Antigravity, or \`--host generic\` for another stdio MCP client. Use \`--no-skills\` to initialize without Skills, or add \`--scope global\` with a host to install them for your user account. For an existing Workspace, use \`workspace upgrade\` to refresh installed project Skills, or add \`--host codex\` to install them.
 
 ## Prepare an application
+
+For an industry opening, share the job description and your CV. Ask for a tailored CV and cover letter, or a recruiter review of evidence to highlight, clarify or cut. A standalone draft can start from your career notes.
 
 In your connected host, ask CanISend to help with an opportunity and provide the relevant sources. The workflow moves through requirements, evidence, a document plan, drafts, review, and local export. Claims need supporting evidence; you retain control over required approvals and the final submission.
 

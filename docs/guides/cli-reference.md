@@ -51,10 +51,10 @@ for a complete application request file.
 | `host status --host HOST` | Show Skills status and MCP setup instructions. |
 | `host remove --host HOST` | Remove unchanged managed Skills. |
 
-`HOST` is `codex`, `claude` or `generic`. Host commands default to project scope;
+`HOST` is `codex`, `claude`, `antigravity` or `generic`. Host commands default to project scope;
 add `--scope global` for user-wide Skills. Setup/status accept `--executable PATH` when
 MCP should use a different absolute CLI path. Host commands leave MCP configuration for you
-to register or remove. Upgrade and removal preserve locally modified managed files.
+to register or remove. Codex and Antigravity share project Skills, so removing either project installation removes the Skills for both. Upgrade and removal preserve locally modified managed files.
 
 Source builds with `--permission-profile strict|guarded` prepare a permission plan on setup/status;
 strict is the default, guarded is Codex-only. `host setup --host codex --guided` explains and selects

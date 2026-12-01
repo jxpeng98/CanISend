@@ -1,57 +1,21 @@
-# CanISend 1.0.0-beta.12
+# CanISend 1.0.0-beta.13
 
-Published and independently verified on npm `next`, Cargo and PyPI testing channels from source
-`72bd47e8836bf6cb0e18d003f05373fd9afeaf22`. Exact candidate, installation and upgrade checks passed.
-See the [release record](../RELEASE.md) for public hashes and remaining qualification gates.
+This distribution packages the CLI and its bundled Skills for testing on npm `next`, Cargo and PyPI.
+The [release record](../RELEASE.md) tracks public artifacts and installation checks.
 
-This release packages the template guidance merged in
-[PR #249](https://github.com/jxpeng98/CanISend/pull/249):
+- Give the Agent a CV or career notes to start a standalone draft. Add a job description
+  to tailor it. Open the Typst reference when a formatted deliverable is needed.
+- For industry openings, the Agent matches requirements to supported experience, prioritizes
+  relevant results on the CV and uses the letter to explain a concrete example.
+- Ask for a recruiter's read to see which evidence is visible, what to move or shorten,
+  and which hiring requirement needs clarification before sending.
+- Set up project Skills for Antigravity alongside Codex or Claude Code. Other stdio MCP
+  clients can use the generic setup. See the [Host guide](../docs/guides/agent-integration.md).
 
-- Versioned Host instructions `4.0.5` and Materials Skill `4.0.4` provide pinned Typst Preview
-  imports for ModernPro CV `2.1.2` and ModernPro cover letter `1.0.3`, with CV, letter and
-  research/teaching statement examples. Standalone authoring uses Typst package resolution.
-- `workspace upgrade` refreshes the managed Skill instructions, preserves user-owned Agent files
-  and template edits, and rejects conflicting managed-file edits before mutation.
-- The [template guide](../docs/guides/typst-templates.md) explains the version mapping and durable
-  Agent-file pointer. The managed renderer continues to use integrity-bound built-in resources.
-
-The academic application and Profile preparation changes come from
-[PR #246](https://github.com/jxpeng98/CanISend/pull/246):
-
-- Start a Profile from a guided conversation, keep editable drafts under `inputs/profile-interview/`,
-  and import a reviewed source only after explicit consent. Existing evidence links remain explicit.
-- Generate structured academic CV, cover letter and statements from confirmed, associated evidence.
-  Required-plan completeness, evidence citations and revisions are checked before review and export.
-- Use academic Pack `1.0.3`, ModernPro CV `2.1.2` and ModernPro cover letter `1.0.3`;
-  Typst projection preserves user text as literal content and rejects stale evidence after rendering.
-- Install Workspace Skill `4.0.8` with corrected Profile import guidance and resumable draft handling.
-
-This release also retains guided permission onboarding and the existing CLI improvements:
-
-- `canisend host setup --host codex --guided` records a reviewed strict or guarded permission plan
-  and installs matching project guidance without granting consent or editing the Host's global
-  approval database.
-- The generated plan separates always-allowed local reads, preview/commit operations, sensitive
-  consent, and actions that remain outside CanISend's submission boundary.
-- The dependency lock upgrades rustls to 0.23.45 for `RUSTSEC-2026-0285` and replaces the yanked
-  `chacha20 0.10.1` with 0.10.2; the refreshed advisory, license and source scan passes.
-
-- Shorter help, consistent argument names, and visible `ws`, `app`, `source` and `links` aliases.
-- `-w` for workspace, `-a` for application, and `-f` / `--file` for JSON request files.
-- Global `--text` and `--json` options, accepted before or after ordinary commands. Terminal
-  output defaults to text; redirected output retains its JSON default.
-- Lists include useful IDs, states, revisions and export paths. Authorized review and worker
-  results preserve readable paragraphs instead of JSON escapes.
-- Current review commands now pass legacy preflight. Conflicting output modes and output flags
-  on `mcp serve` fail before workspace access.
-
-Existing long commands, JSON operation names, consent and revision checks remain compatible.
-See the [complete command reference](../docs/guides/cli-reference.md).
-
-After upgrading, run `canisend -w PATH ws upgrade` to refresh installed project Skills, then
-`canisend -w PATH host setup --host codex --guided`, review the generated plan, run
-`canisend -w PATH ws check`, and reconnect your Host. Workspace upgrade restores missing managed
-files and preserves local edits; built-in templates update with the CLI.
+After upgrading, run `canisend -w PATH ws upgrade` to refresh installed project Skills.
+Run `canisend -w PATH host setup --host HOST --guided` with your chosen Host and review its
+plan. Run `canisend -w PATH ws check`, then reconnect your Host. Workspace upgrade restores
+missing managed files and preserves local edits. Built-in templates update with the CLI.
 
 ## Highlights
 
@@ -64,8 +28,8 @@ Applications coexist in one Workspace, and each Application owns its exact Pack 
 digest, revision, and stage state. Shared Profile Sources and Evidence require explicit
 Application associations and consent; one Application cannot silently read or invalidate another.
 
-The App can initialize a new v4 Workspace and optionally install integrity-managed Codex and
-Claude Code Skills plus project-local MCP guidance. The same initialization, host
+The App can initialize a new v4 Workspace and optionally install integrity-managed Codex, Claude Code and Antigravity
+Skills plus project-local MCP guidance. The same initialization, host
 setup/status/remove, basic-data import/read, recovery, and MCP stdio entry point remain available
 through the standalone CLI when the App is closed or absent.
 

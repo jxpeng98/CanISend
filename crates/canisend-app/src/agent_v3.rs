@@ -316,6 +316,7 @@ impl Application {
         let (host_label, launch_command) = match request.host {
             AgentHost::Codex => ("Codex", format!("cd -- {quoted_workspace} && codex")),
             AgentHost::Claude => ("Claude", format!("cd -- {quoted_workspace} && claude")),
+            AgentHost::Antigravity => ("Antigravity", format!("cd -- {quoted_workspace} && agy")),
             AgentHost::Generic => (
                 "the selected Agent host",
                 format!("cd -- {quoted_workspace}"),
@@ -335,6 +336,10 @@ impl Application {
             ),
             AgentHost::Claude => format!(
                 "cd -- {quoted_workspace} && claude {}",
+                shell_quote_text(&bootstrap_prompt)
+            ),
+            AgentHost::Antigravity => format!(
+                "{launch_command} -i {}",
                 shell_quote_text(&bootstrap_prompt)
             ),
             AgentHost::Generic => launch_command.clone(),

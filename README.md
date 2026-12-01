@@ -73,6 +73,12 @@ For Claude Code, replace `--host codex` with `--host claude`.
 and reconnect to load the CanISend tools. Setup installs Skills; registration connects the tools.
 The desktop App is optional. See [Agent integration](docs/guides/agent-integration.md) if needed.
 
+**For a CV on its own**, open the workspace in your Agent, supply your notes or existing CV
+and ask: “Make a one-page CV from these notes. Save an editable draft and a PDF.”
+The development source supports this shortcut with Codex, Claude Code, Google Antigravity
+(`--host antigravity`) and generic local Hosts. See the [CV quick start](docs/guides/quick-start.md#start-with-just-a-cv)
+for the one-command setup and PDF requirements.
+
 Provide the opportunity text and your relevant records, then ask:
 
 > Use CanISend to prepare my application for this opportunity. Identify the requirements and
@@ -114,12 +120,11 @@ through `workspace upgrade` with the published Beta.12 CLI.
 
 ## Current status
 
-The checked-in source version is `1.0.0-beta.12`, with clearer help across all 40 CLI commands,
+The checked-in source version is `1.0.0-beta.13`, with clearer help across all 40 CLI commands,
 shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
 commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
-Beta.12 adds pinned Typst Preview imports and examples to versioned Agent guidance. It is published
-and independently verified on Cargo, npm `next`, and PyPI (`1.0.0b12`), retaining guided Profile
-drafts and evidence-bound academic application packages.
+Beta.13 adds Antigravity setup, standalone CV drafting, and recruiter feedback for industry
+applications. Beta.12 is the latest verified release on Cargo, npm `next`, and PyPI (`1.0.0b12`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process

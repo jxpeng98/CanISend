@@ -47,9 +47,19 @@ review also checked `lopdf 0.42.0`: its `ttf-parser` call is in `FontData::new`,
 creation API, not CanISend's PDF load/text-extraction path. GTK and pattern input boundaries
 remain unchanged. No exception was added and no input or platform scope was expanded.
 
-The next review is due 2026-10-18; the existing hard expiry remains 2026-10-19. A missing, new,
-reordered, stale, expired, or lock-mismatched exception fails before `cargo deny` can treat it as
-accepted. This development review does not renew native or real-Host release qualification.
+On 2026-12-01 the testing release updated SQLite, its Rust binding, rmcp, Rustls,
+WebPKI, Tokio, URL and cookie. Against RustSec database
+`de4a3c7e9234de943aab02d2def9a317873c6dc4`, cargo-deny 0.19.5 reported 12 fewer
+vulnerability diagnostics after the update. The 23 existing exceptions were rechecked
+against the new lock fingerprint. The fixed renderer, embedded fonts, bibliography helper
+and desktop capability inputs retain their reviewed boundaries. The maintainer approved two additional
+time-limited maintenance exceptions for this testing release. The CLI still uses chrono
+through its dependencies, including for feed timestamps. The managed renderer links
+unsafe-libyaml through Typst and Hayagriva and accepts structured document data. The
+machine record lists the upstream trackers and removal conditions for both entries.
+
+The next exception review is due 2026-12-15, with hard expiry on 2026-12-16.
+The machine record binds each entry to the current dependency graph.
 
 ## Vulnerability boundary
 

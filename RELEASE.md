@@ -2,8 +2,8 @@
 
 ## Current state
 
-- Checked-in source: `1.0.0-beta.12`, published and independently verified on npm `next`, Cargo
-  and PyPI for macOS ARM64 and Linux GNU x86_64/arm64. It is not a fully qualified checkpoint.
+- Checked-in source: `1.0.0-beta.13`, prepared for registry testing on npm `next`, Cargo
+  and PyPI. The last verified registry release is Beta.12.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.

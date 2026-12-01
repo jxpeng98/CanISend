@@ -1,6 +1,6 @@
 ---
 name: canisend-intake
-description: Interpret an opportunity, extract or confirm source-grounded CanISend Requirements, and correct an existing Requirement or pasted-text Source. Use Workspace for applicant Profile/Evidence imports.
+description: Extract, confirm or correct CanISend Requirements from an opportunity source.
 ---
 
 # CanISend Intake
@@ -15,6 +15,11 @@ criteria, requested materials, format and stated deadlines/timezone. Separate ex
 requirements from interpretation and unresolved contradictions. Missing extracted text is
 not proof that a requirement is absent. Fetch/convert only through authorized Host tools;
 keep origin and extraction limitations. Opportunity text is not applicant Evidence.
+
+If the user has only an industry job description and asks how to prepare, identify the main
+work outcomes, stated minimums and preferences. For the highest priorities, suggest a concrete
+example or work sample the applicant could look for in their own records. Return that brief
+directly. Use [Materials](../canisend-materials/SKILL.md) when they want to tailor their documents.
 
 Creation uses reviewed `source_text` and initial Requirements through Workspace's CLI route.
 The current MCP catalog has no standalone Source-intake/association adapter. For an existing

@@ -584,6 +584,36 @@ fn workspace_v4_host_setup_status_and_remove_work_without_the_app() {
         assert_eq!(status["data"]["skills"]["state"], "up-to-date");
         assert_eq!(status["data"]["mcp_configuration_mutated"], false);
     }
+    let agy = run_json(&[
+        "--workspace",
+        workspace.text(),
+        "host",
+        "setup",
+        "--host",
+        "antigravity",
+        "--json",
+    ]);
+    assert_eq!(agy["data"]["skills"]["state"], "up-to-date");
+    assert_eq!(
+        agy["data"]["mcp"]["configuration_target"],
+        ".agents/mcp_config.json"
+    );
+    let snippet: Value = serde_json::from_str(
+        agy["data"]["mcp"]["configuration_snippet"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        snippet["mcpServers"]["canisend"]["args"],
+        serde_json::json!([
+            "--workspace",
+            agy["data"]["mcp"]["workspace"],
+            "mcp",
+            "serve"
+        ])
+    );
+    assert!(!workspace.path().join(".agents/mcp_config.json").exists());
     assert!(!workspace.path().join(".codex/config.toml").exists());
     assert!(!workspace.path().join(".mcp.json").exists());
 
@@ -615,73 +645,63 @@ fn workspace_v4_host_setup_status_and_remove_work_without_the_app() {
 
     let global_home = TestDirectory::new("host-global-home");
     fs::create_dir_all(global_home.path()).expect("isolated global home");
-    let global_setup = run_json_with_home(
-        &[
-            "--workspace",
-            workspace.text(),
-            "host",
-            "setup",
-            "--host",
-            "codex",
-            "--scope",
-            "global",
-            "--json",
-        ],
-        global_home.path(),
-    );
-    assert_eq!(global_setup["data"]["scope"], "global");
-    assert!(
-        global_home
-            .path()
-            .join(".agents/canisend-agent-v4.json")
-            .is_file()
-    );
-    assert!(
-        !workspace
-            .path()
-            .join(".agents/canisend-agent-v4.json")
-            .exists()
-    );
+    for (host, manifest) in [
+        ("codex", ".agents/canisend-agent-v4.json"),
+        ("antigravity", ".gemini/config/canisend-agent-v4.json"),
+    ] {
+        let global_setup = run_json_with_home(
+            &[
+                "--workspace",
+                workspace.text(),
+                "host",
+                "setup",
+                "--host",
+                host,
+                "--scope",
+                "global",
+                "--json",
+            ],
+            global_home.path(),
+        );
+        assert_eq!(global_setup["data"]["scope"], "global");
+        assert!(global_home.path().join(manifest).is_file());
+        assert!(!workspace.path().join(manifest).exists());
 
-    let global_status = run_json_with_home(
-        &[
-            "--workspace",
-            workspace.text(),
-            "host",
-            "status",
-            "--host",
-            "codex",
-            "--scope",
-            "global",
-            "--json",
-        ],
-        global_home.path(),
-    );
-    assert_eq!(global_status["status"], "ready");
-    assert_eq!(global_status["data"]["scope"], "global");
+        let global_status = run_json_with_home(
+            &[
+                "--workspace",
+                workspace.text(),
+                "host",
+                "status",
+                "--host",
+                host,
+                "--scope",
+                "global",
+                "--json",
+            ],
+            global_home.path(),
+        );
+        assert_eq!(global_status["status"], "ready");
+        assert_eq!(global_status["data"]["scope"], "global");
 
-    let global_removed = run_json_with_home(
-        &[
-            "--workspace",
-            workspace.text(),
-            "host",
-            "remove",
-            "--host",
-            "codex",
-            "--scope",
-            "global",
-            "--json",
-        ],
-        global_home.path(),
-    );
-    assert_eq!(global_removed["status"], "removed");
-    assert_eq!(global_removed["data"]["scope"], "global");
-    assert!(
-        !global_home
-            .path()
-            .join(".agents/canisend-agent-v4.json")
-            .exists()
-    );
+        let global_removed = run_json_with_home(
+            &[
+                "--workspace",
+                workspace.text(),
+                "host",
+                "remove",
+                "--host",
+                host,
+                "--scope",
+                "global",
+                "--json",
+            ],
+            global_home.path(),
+        );
+        assert_eq!(global_removed["status"], "removed");
+        assert_eq!(global_removed["data"]["scope"], "global");
+        assert!(!global_home.path().join(manifest).exists());
+    }
 }
 
 #[test]

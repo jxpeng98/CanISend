@@ -81,6 +81,7 @@ pub enum ResourceError {
 pub enum AgentHost {
     Codex,
     Claude,
+    Antigravity,
     Generic,
 }
 
@@ -90,7 +91,48 @@ impl AgentHost {
         match self {
             Self::Codex => "codex",
             Self::Claude => "claude",
+            Self::Antigravity => "antigravity",
             Self::Generic => "generic",
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum AgentSkillsInstallScope {
+    #[default]
+    Project,
+    Global,
+}
+
+// Project installations for Codex and Antigravity share the existing Codex manifest.
+#[derive(Clone, Copy)]
+struct SkillsLayout {
+    owner: AgentHost,
+    directory: &'static str,
+    manifest: &'static str,
+}
+
+impl SkillsLayout {
+    fn new(host: AgentHost, scope: AgentSkillsInstallScope) -> Self {
+        let (owner, directory, manifest) = match (host, scope) {
+            (AgentHost::Antigravity, AgentSkillsInstallScope::Global) => (
+                host,
+                ".gemini/config/skills",
+                ".gemini/config/canisend-agent-v4.json",
+            ),
+            (AgentHost::Codex | AgentHost::Antigravity, _) => (
+                AgentHost::Codex,
+                ".agents/skills",
+                ".agents/canisend-agent-v4.json",
+            ),
+            (AgentHost::Claude, _) => (host, ".claude/skills", ".claude/canisend-agent-v4.json"),
+            (AgentHost::Generic, _) => (host, "skills", "canisend-agent-v4.json"),
+        };
+        Self {
+            owner,
+            directory,
+            manifest,
         }
     }
 }
@@ -509,6 +551,7 @@ pub fn export_agent_pack(
     let guide = match host {
         AgentHost::Codex => ("agent.codex.guide", "AGENTS.md"),
         AgentHost::Claude => ("agent.claude.guide", "CLAUDE.md"),
+        AgentHost::Antigravity => ("agent.antigravity.guide", "README.md"),
         AgentHost::Generic => ("agent.generic.guide", "README.md"),
     };
     let mut resources = vec![
@@ -558,7 +601,10 @@ pub fn export_agent_pack(
             "examples/agent-v4/source-intake-commit.json".to_owned(),
         ),
     ];
-    resources.extend(agent_skill_resource_paths(host));
+    resources.extend(agent_skill_resource_paths(SkillsLayout::new(
+        host,
+        AgentSkillsInstallScope::Project,
+    )));
     let mut files = Vec::with_capacity(resources.len());
     for (resource_id, relative_path) in resources {
         let resource_id = ResourceId::from_str(resource_id)?;
@@ -602,18 +648,22 @@ pub fn install_agent_skills(
     host: AgentHost,
     workspace: &Path,
 ) -> Result<AgentSkillsInstallData, ResourceError> {
+    install_agent_skills_scoped(host, workspace, AgentSkillsInstallScope::Project)
+}
+
+pub fn install_agent_skills_scoped(
+    host: AgentHost,
+    workspace: &Path,
+    scope: AgentSkillsInstallScope,
+) -> Result<AgentSkillsInstallData, ResourceError> {
+    let layout = SkillsLayout::new(host, scope);
     verify().map_err(ResourceError::Integrity)?;
     ensure_managed_workspace(workspace)?;
-    ensure_no_unsupported_host_resources(host, workspace)?;
-    let resources = agent_skill_resource_paths(host);
-    let manifest_relative_path = match host {
-        AgentHost::Codex => ".agents/canisend-agent-v4.json",
-        AgentHost::Claude => ".claude/canisend-agent-v4.json",
-        AgentHost::Generic => "canisend-agent-v4.json",
-    };
-    let manifest_path = workspace.join(manifest_relative_path);
+    ensure_no_unsupported_host_resources(layout, workspace)?;
+    let resources = agent_skill_resource_paths(layout);
+    let manifest_path = workspace.join(layout.manifest);
     ensure_managed_parent_chain(workspace, &manifest_path)?;
-    let existing = read_agent_skills_manifest(&manifest_path, host)?;
+    let existing = read_agent_skills_manifest(&manifest_path, layout.owner)?;
     let previous_files = existing
         .as_ref()
         .map(|manifest| {
@@ -704,7 +754,7 @@ pub fn install_agent_skills(
             .descriptor
             .sha256
             .to_owned(),
-        host,
+        host: layout.owner,
         files: files.clone(),
     };
     let manifest_matches = existing.as_ref() == Some(&manifest);
@@ -715,11 +765,7 @@ pub fn install_agent_skills(
         write_managed_file(workspace, &manifest_path, &bytes)?;
     }
 
-    let directory = match host {
-        AgentHost::Codex => workspace.join(".agents/skills"),
-        AgentHost::Claude => workspace.join(".claude/skills"),
-        AgentHost::Generic => workspace.join("skills"),
-    };
+    let directory = workspace.join(layout.directory);
     let state = if existing.is_none() {
         AgentSkillsInstallState::Installed
     } else if changed || !manifest_matches {
@@ -740,13 +786,23 @@ pub fn inspect_agent_skills(
     host: AgentHost,
     workspace: &Path,
 ) -> Result<AgentSkillsStatusData, ResourceError> {
+    inspect_agent_skills_scoped(host, workspace, AgentSkillsInstallScope::Project)
+}
+
+pub fn inspect_agent_skills_scoped(
+    host: AgentHost,
+    workspace: &Path,
+    scope: AgentSkillsInstallScope,
+) -> Result<AgentSkillsStatusData, ResourceError> {
+    let layout = SkillsLayout::new(host, scope);
     verify().map_err(ResourceError::Integrity)?;
     ensure_managed_workspace(workspace)?;
-    ensure_no_unsupported_host_resources(host, workspace)?;
-    let resources = agent_skill_resource_paths(host);
-    let (directory, manifest_path) = agent_skills_paths(host, workspace);
+    ensure_no_unsupported_host_resources(layout, workspace)?;
+    let resources = agent_skill_resource_paths(layout);
+    let directory = workspace.join(layout.directory);
+    let manifest_path = workspace.join(layout.manifest);
     ensure_managed_parent_chain(workspace, &manifest_path)?;
-    let existing = read_agent_skills_manifest(&manifest_path, host)?;
+    let existing = read_agent_skills_manifest(&manifest_path, layout.owner)?;
     let previous_files = existing
         .as_ref()
         .map(|manifest| {
@@ -848,7 +904,7 @@ pub fn inspect_agent_skills(
         });
     }
 
-    let current_paths = agent_skill_resource_paths(host)
+    let current_paths = agent_skill_resource_paths(layout)
         .into_iter()
         .map(|(_, path)| path)
         .collect::<BTreeSet<_>>();
@@ -912,13 +968,22 @@ pub fn uninstall_agent_skills(
     host: AgentHost,
     workspace: &Path,
 ) -> Result<AgentSkillsUninstallData, ResourceError> {
+    uninstall_agent_skills_scoped(host, workspace, AgentSkillsInstallScope::Project)
+}
+
+pub fn uninstall_agent_skills_scoped(
+    host: AgentHost,
+    workspace: &Path,
+    scope: AgentSkillsInstallScope,
+) -> Result<AgentSkillsUninstallData, ResourceError> {
+    let layout = SkillsLayout::new(host, scope);
     verify().map_err(ResourceError::Integrity)?;
     ensure_managed_workspace(workspace)?;
-    let status = inspect_agent_skills(host, workspace)?;
+    let status = inspect_agent_skills_scoped(host, workspace, scope)?;
     if status.state == AgentSkillsStatusState::Unmanaged {
         return Err(ResourceError::UnmanagedSkillFiles(status.directory));
     }
-    let Some(manifest) = read_agent_skills_manifest(&status.manifest_path, host)? else {
+    let Some(manifest) = read_agent_skills_manifest(&status.manifest_path, layout.owner)? else {
         return Ok(AgentSkillsUninstallData {
             workspace: workspace.to_path_buf(),
             directory: status.directory,
@@ -956,7 +1021,7 @@ pub fn uninstall_agent_skills(
         path: status.manifest_path.clone(),
         source,
     })?;
-    prune_agent_skill_directories(host, workspace);
+    prune_agent_skill_directories(&status.directory);
     Ok(AgentSkillsUninstallData {
         workspace: workspace.to_path_buf(),
         directory: status.directory,
@@ -995,55 +1060,32 @@ const AGENT_SKILLS: [(&str, &str, &str); 5] = [
     ),
 ];
 
-fn agent_skill_resource_paths(host: AgentHost) -> Vec<(&'static str, String)> {
-    let root = match host {
-        AgentHost::Codex => ".agents/skills",
-        AgentHost::Claude => ".claude/skills",
-        AgentHost::Generic => "skills",
-    };
-    let mut resources =
-        Vec::with_capacity(AGENT_SKILLS.len() * if host == AgentHost::Codex { 2 } else { 1 });
+fn agent_skill_resource_paths(layout: SkillsLayout) -> Vec<(&'static str, String)> {
+    let root = layout.directory;
+    let mut resources = Vec::new();
     for (name, skill_id, openai_id) in AGENT_SKILLS {
         resources.push((skill_id, format!("{root}/{name}/SKILL.md")));
-        if host == AgentHost::Codex {
+        if layout.owner == AgentHost::Codex {
             resources.push((openai_id, format!("{root}/{name}/agents/openai.yaml")));
         }
     }
+    resources.push((
+        "skill.canisend-materials.typst",
+        format!("{root}/canisend-materials/references/typst.md"),
+    ));
     resources
 }
 
-fn agent_skills_paths(host: AgentHost, workspace: &Path) -> (PathBuf, PathBuf) {
-    match host {
-        AgentHost::Codex => (
-            workspace.join(".agents/skills"),
-            workspace.join(".agents/canisend-agent-v4.json"),
-        ),
-        AgentHost::Claude => (
-            workspace.join(".claude/skills"),
-            workspace.join(".claude/canisend-agent-v4.json"),
-        ),
-        AgentHost::Generic => (
-            workspace.join("skills"),
-            workspace.join("canisend-agent-v4.json"),
-        ),
-    }
-}
-
 fn ensure_no_unsupported_host_resources(
-    host: AgentHost,
+    layout: SkillsLayout,
     workspace: &Path,
 ) -> Result<(), ResourceError> {
-    let (host_root, old_manifest) = match host {
-        AgentHost::Codex => (workspace.join(".agents"), "canisend-skills.json"),
-        AgentHost::Claude => (workspace.join(".claude"), "canisend-skills.json"),
-        AgentHost::Generic => (workspace.to_path_buf(), "canisend-skills.json"),
-    };
-    let old_skill_root = match host {
-        AgentHost::Codex | AgentHost::Claude => host_root.join("skills"),
-        AgentHost::Generic => workspace.join("skills"),
-    };
+    let old_manifest = workspace
+        .join(layout.manifest)
+        .with_file_name("canisend-skills.json");
+    let old_skill_root = workspace.join(layout.directory);
     let unsupported = [
-        host_root.join(old_manifest),
+        old_manifest,
         old_skill_root.join("canisend-application"),
         old_skill_root.join("canisend-job-intake"),
         old_skill_root.join("canisend-application-materials"),
@@ -1059,9 +1101,12 @@ fn ensure_no_unsupported_host_resources(
 }
 
 fn skill_id_for_resource(resource_id: &str) -> Result<&'static str, ResourceError> {
+    let skill = resource_id
+        .strip_prefix("skill.")
+        .and_then(|id| id.split('.').next());
     AGENT_SKILLS
         .iter()
-        .find(|(_, skill_id, openai_id)| resource_id == *skill_id || resource_id == *openai_id)
+        .find(|(name, _, _)| Some(*name) == skill)
         .map(|(name, _, _)| *name)
         .ok_or_else(|| ResourceError::InvalidSelection(resource_id.to_owned()))
 }
@@ -1143,12 +1188,8 @@ fn ensure_managed_parent_chain(root: &Path, path: &Path) -> Result<bool, Resourc
     Ok(true)
 }
 
-fn prune_agent_skill_directories(host: AgentHost, workspace: &Path) {
-    let root = match host {
-        AgentHost::Codex => workspace.join(".agents/skills"),
-        AgentHost::Claude => workspace.join(".claude/skills"),
-        AgentHost::Generic => workspace.join("skills"),
-    };
+fn prune_agent_skill_directories(root: &Path) {
+    let _ = fs::remove_dir(root.join("canisend-materials/references"));
     for (name, _, _) in AGENT_SKILLS {
         let directory = root.join(name);
         let _ = fs::remove_dir(directory.join("agents"));

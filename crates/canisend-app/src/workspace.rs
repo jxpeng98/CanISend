@@ -89,6 +89,7 @@ impl Application {
         host: Option<AgentHost>,
     ) -> Result<ActionReceipt<WorkspaceUpgradeReadModel>, ApplicationError> {
         let workspace = Self::workspace_status_v4(root)?.data;
+        // Codex also owns the project installation discovered by Antigravity.
         let hosts = host.map_or_else(
             || vec![AgentHost::Codex, AgentHost::Claude, AgentHost::Generic],
             |host| vec![host],

@@ -9,7 +9,7 @@ use canisend_contracts::{
     BackupBlobEntry, BackupManifestData, EntityId, Sha256Digest, WORKSPACE_V4_FORMAT,
 };
 use canisend_core::RenderExecutor;
-use rusqlite::{Connection, MAIN_DB, OpenFlags};
+use rusqlite::{Connection, MAIN_DB, OpenFlags, backup::NO_PROGRESS};
 use sha2::{Digest, Sha256};
 
 use crate::{
@@ -49,7 +49,7 @@ impl Workspace {
             let references = self.database.referenced_digests()?;
             self.database
                 .connection()
-                .backup(MAIN_DB, &backup_database, None)?;
+                .backup(MAIN_DB, &backup_database, NO_PROGRESS)?;
             Ok::<_, StoreError>(references)
         })();
         self.database
