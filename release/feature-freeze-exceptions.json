@@ -1087,6 +1087,18 @@
         "xtask/Cargo.toml"
       ],
       "reason": "Prepare the owner-requested Beta.13 registry testing release and ship actionable, evidence-bound recruiter feedback and matching installation guidance."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "542d821764c7253b4ba45e43fb12b733c3ddf504",
+      "paths": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "crates/canisend-store/src/backup.rs",
+        "fuzz/Cargo.lock",
+        "release/dependency-advisory-exceptions.json"
+      ],
+      "reason": "Update the affected SQLite, MCP and networking dependencies for the registry release, adapt the backup progress argument and rebind the existing bounded reviews to the new Cargo lock."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
