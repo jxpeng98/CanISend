@@ -1108,6 +1108,14 @@
         "release/dependency-advisory-exceptions.json"
       ],
       "reason": "Record the two approved maintenance advisories in the lock-bound dependency policy for the registry beta, with upstream tracking and a December 16 expiry."
+    },
+    {
+      "class": "release-evidence",
+      "commit": "ebd7d5821fb384ccc2a4f5c7519c7d94b234f434",
+      "paths": [
+        "RELEASE.md"
+      ],
+      "reason": "Record verified Beta.13 registry artifacts, public checksums, installation and upgrade results without changing qualification status."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
