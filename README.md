@@ -120,12 +120,11 @@ through `workspace upgrade` with the published Beta.12 CLI.
 
 ## Current status
 
-The checked-in source version is `1.0.0-beta.12`, with clearer help across all 40 CLI commands,
+The checked-in source version is `1.0.0-beta.13`, with clearer help across all 40 CLI commands,
 shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
 commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
-Beta.12 adds pinned Typst Preview imports and examples to versioned Agent guidance. It is published
-and independently verified on Cargo, npm `next`, and PyPI (`1.0.0b12`), retaining guided Profile
-drafts and evidence-bound academic application packages.
+Beta.13 adds Antigravity setup, standalone CV drafting, and recruiter feedback for industry
+applications. Beta.12 is the latest verified release on Cargo, npm `next`, and PyPI (`1.0.0b12`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process

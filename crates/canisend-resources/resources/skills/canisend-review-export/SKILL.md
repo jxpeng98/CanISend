@@ -26,10 +26,15 @@ point to the specific line or missing evidence, and say what to do:
 - **Cut or shorten** repetition, generic claims or unrelated detail. Identify what deserves
   that space. Check that the letter adds context and agrees with the CV on dates, scope and outcomes.
 
-End with what is ready to send, what the applicant can fix now and any open eligibility question.
-For a genuine skill gap, separate the decision about this opening from a practical next step
-for future applications, such as completing a relevant work sample. Describe planned learning
-as future work until the applicant has done it.
+For example, if a posting asks for cross-team delivery, the CV says “supported reporting”
+and the applicant's notes say they coordinated weekly reporting across three teams, use
+“Coordinated weekly reporting across three teams.” Ask about the outcome only if it would
+materially strengthen the example. Leave out unverified savings, team leadership or tools.
+
+End with a decision the applicant can act on: send the current draft, make a named edit
+before sending, or confirm a specific eligibility requirement. Explain which evidence
+drives that advice. A missing preference alone need not hold up a submission. For a
+confirmed gap, suggest a concrete way to build evidence for a future opening when relevant.
 
 With only a JD, offer preparation priorities through [Materials](../canisend-materials/SKILL.md).
 With drafts alone, review clarity and ask for the posting before assessing role-specific fit.

@@ -29,7 +29,7 @@
   {"id":"skill.canisend-materials","kind":"agent","path":"skills/canisend-materials/SKILL.md","version":"4.0.7"},
   {"id":"skill.canisend-materials.typst","kind":"agent","path":"skills/canisend-materials/references/typst.md","version":"4.0.2"},
   {"id":"skill.canisend-materials.openai","kind":"agent","path":"skills/canisend-materials/agents/openai.yaml","version":"4.0.3"},
-  {"id":"skill.canisend-review-export","kind":"agent","path":"skills/canisend-review-export/SKILL.md","version":"4.0.5"},
+  {"id":"skill.canisend-review-export","kind":"agent","path":"skills/canisend-review-export/SKILL.md","version":"4.0.6"},
   {"id":"skill.canisend-review-export.openai","kind":"agent","path":"skills/canisend-review-export/agents/openai.yaml","version":"4.0.1"},
   {"id":"schema.agent-context","kind":"schema","path":"schemas/v2/agent-context.schema.json","version":"2.0.0"},
   {"id":"schema.agent-response","kind":"schema","path":"schemas/v2/agent-response.schema.json","version":"2.0.0"},
