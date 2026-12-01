@@ -36,8 +36,8 @@ lopdf = { version = "0.42.0", default-features = false }
 open = "5.4.0"
 pdf-extract = "0.12.0"
 reqwest = { version = "0.13.4", default-features = false, features = ["blocking", "rustls"] }
-rmcp = { version = "=3.0.1", default-features = false, features = ["macros", "server", "transport-io"] }
-rusqlite = { version = "0.40.1", default-features = false, features = ["backup", "bundled"] }
+rmcp = { version = "=3.9.0", default-features = false, features = ["macros", "server", "transport-io"] }
+rusqlite = { version = "0.41.1", default-features = false, features = ["backup", "bundled"] }
 schemars = "1.2.1"
 semver = "1.0.28"
 serde = { version = "1.0.228", features = ["derive"] }
