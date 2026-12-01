@@ -1,7 +1,8 @@
 # CanISend 1.0.0-beta.13
 
-This distribution packages the CLI and its bundled Skills for testing on npm `next`, Cargo and PyPI.
-The [release record](../RELEASE.md) tracks public artifacts and installation checks.
+The CLI and its bundled Skills are available on npm `next`, Cargo and PyPI.
+The [release record](../RELEASE.md#beta13-registry-publication) lists the verified artifacts,
+public checksums and installation results.
 
 - Give the Agent a CV or career notes to start a standalone draft. Add a job description
   to tailor it. Open the Typst reference when a formatted deliverable is needed.

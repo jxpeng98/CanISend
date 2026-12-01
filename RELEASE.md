@@ -2,8 +2,8 @@
 
 ## Current state
 
-- Checked-in source: `1.0.0-beta.13`, prepared for registry testing on npm `next`, Cargo
-  and PyPI. The last verified registry release is Beta.12.
+- Checked-in source: `1.0.0-beta.13`, published and verified on npm `next`, Cargo
+  and PyPI. The native npm and PyPI packages support macOS ARM64 and Linux GNU x86_64/arm64.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.
@@ -213,6 +213,31 @@ No Git tag or GitHub Release was created. Actual human academic acceptance, curr
 qualification, the consented cohort and full signed native qualification remain pending. The new
 human trial is prepared separately under `dist/beta12-host-acceptance/`; no user observation is
 marked passed. Formal RC and Stable gates are unchanged.
+
+## Beta.13 registry publication
+
+[Registry run 46706684055](https://github.com/jxpeng98/CanISend/actions/runs/46706684055) published the CLI from protected commit
+`a06770722bf9a07dec0572789a9d774e33ce3d5e` on 2026-12-01. This testing release includes Antigravity
+setup, standalone CV drafting and recruiter review for industry applications.
+
+- npm `canisend@1.0.0-beta.13` is on `next`. The public tarball matches the retained
+  candidate and has SHA-256 `0f6eeb0bbdf2944dbf444fb7efc2e9263c0f92345da118abe1f1f5adb26bf7fd`.
+- PyPI published three wheels at `1.0.0b13`. All three public files match their build
+  candidates and PyPI digests.
+- All eight crates.io archives match their public SHA-256 checksums and carry the release
+  commit in their Cargo source metadata.
+
+| PyPI wheel | SHA-256 |
+| --- | --- |
+| `canisend-1.0.0b13-py3-none-macosx_11_0_arm64.whl` | `f4d4cd84bcccbf0e257124e0d175d7327e8a68d9224a3514711ed10ba42ee285` |
+| `canisend-1.0.0b13-py3-none-manylinux_2_35_aarch64.whl` | `6206ac588c9e826ead3cf6a23f1919ee1e9a7a54d857cbeebff7b43d58a3771a` |
+| `canisend-1.0.0b13-py3-none-manylinux_2_35_x86_64.whl` | `9a5566c1c3a9fd0359b2aba7d57b1ba7115101947bde4229a479c9dd6d312da0` |
+
+Fresh Linux ARM64 installations from the public npm package and wheel passed doctor and
+the dual-Pack MCP lifecycle. Upgrading a workspace from the published Beta.12 preserved
+user edits, rejected a conflicting managed file and allowed recovery from the backup.
+The exact verification record is `dist/beta13-registry-publication/verification.json`.
+The five-platform native checkpoint and authenticated Antigravity user acceptance remain pending.
 
 ## Supported public package scope
 

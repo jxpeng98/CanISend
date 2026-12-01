@@ -30,13 +30,13 @@ canisend doctor
 ```
 
 `next` tracks testing releases; the default `latest` tag may be older.
-Beta.12 is the current independently verified registry release.
+Beta.13 is the current independently verified registry release.
 The package includes the native CLI and its resources; no Rust toolchain is needed.
 
 Other ways to install this testing version:
 
-- **Cargo:** `cargo install canisend --version 1.0.0-beta.12 --locked` (requires Rust 1.97+ and native build tools).
-- **PyPI, macOS Apple Silicon or Linux GNU x86_64/arm64:** `python -m pip install canisend==1.0.0b12` inside a virtual environment. No Rust toolchain is needed.
+- **Cargo:** `cargo install canisend --version 1.0.0-beta.13 --locked` (requires Rust 1.97+ and native build tools).
+- **PyPI, macOS Apple Silicon or Linux GNU x86_64/arm64:** `python -m pip install canisend==1.0.0b13` inside a virtual environment. No Rust toolchain is needed.
 
 See [installation options](docs/guides/installation.md) for setup and upgrade commands.
 
@@ -108,7 +108,7 @@ canisend --workspace ./applications workspace check
 Use a new backup directory each time. Reconnect your Host and update its MCP registration if
 the executable path changed. Upgrade detects existing project Skills, updates managed files,
 and restores missing ones. It stops on local edits so you can preserve and resolve them.
-Add `--host codex` or `--host claude` to install or select one Host; global Skills still use
+Use `--host` with `codex`, `claude`, `antigravity` or `generic` to select a Host. Global Skills use
 `host setup --host HOST --scope global`. Built-in templates update
 with the CLI; existing applications retain their bound template version and history.
 See [upgrade and recovery](docs/guides/upgrade-and-rollback.md).
@@ -116,7 +116,7 @@ See [upgrade and recovery](docs/guides/upgrade-and-rollback.md).
 For standalone CV, cover-letter and statement authoring, the updated source Agent guidance
 records pinned Typst `@preview` imports and examples. See the
 [template guide](docs/guides/typst-templates.md); project Skills receive those instructions
-through `workspace upgrade` with the published Beta.12 CLI.
+through `workspace upgrade` with the published Beta.13 CLI.
 
 ## Current status
 
@@ -124,7 +124,7 @@ The checked-in source version is `1.0.0-beta.13`, with clearer help across all 4
 shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
 commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
 Beta.13 adds Antigravity setup, standalone CV drafting, and recruiter feedback for industry
-applications. Beta.12 is the latest verified release on Cargo, npm `next`, and PyPI (`1.0.0b12`).
+applications. It is published on Cargo, npm `next`, and PyPI (`1.0.0b13`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process
