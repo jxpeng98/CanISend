@@ -1,6 +1,6 @@
 # CanISend 1.0.0-beta.13
 
-Beta.13 prepares the CLI and its bundled Skills for testing on npm `next`, Cargo and PyPI.
+This distribution packages the CLI and its bundled Skills for testing on npm `next`, Cargo and PyPI.
 The [release record](../RELEASE.md) tracks public artifacts and installation checks.
 
 - Give the Agent a CV or career notes to start a standalone draft. Add a job description
@@ -12,10 +12,10 @@ The [release record](../RELEASE.md) tracks public artifacts and installation che
 - Set up project Skills for Antigravity alongside Codex or Claude Code. Other stdio MCP
   clients can use the generic setup. See the [Host guide](../docs/guides/agent-integration.md).
 
-After upgrading, run `canisend -w PATH ws upgrade` to refresh installed project Skills, then
-`canisend -w PATH host setup --host HOST --guided`, using your chosen Host, review the generated plan, run
-`canisend -w PATH ws check`, and reconnect your Host. Workspace upgrade restores missing managed
-files and preserves local edits; built-in templates update with the CLI.
+After upgrading, run `canisend -w PATH ws upgrade` to refresh installed project Skills.
+Run `canisend -w PATH host setup --host HOST --guided` with your chosen Host and review its
+plan. Run `canisend -w PATH ws check`, then reconnect your Host. Workspace upgrade restores
+missing managed files and preserves local edits. Built-in templates update with the CLI.
 
 ## Highlights
 
