@@ -82,10 +82,10 @@ do not create separate task, branch, PR or bookkeeping commits for each small ch
 
 ## Project control
 
-Use [AGENTS.md](AGENTS.md), the [project control guide](.trellis/spec/guides/project-control.md),
-and the existing plan for the current outcome. Record the scope, acceptance, smallest validation,
-and next step once. Add a separate design only when an unresolved contract needs it; do not create
-parallel task records, repeated approval rounds, or journal-only commits for routine work.
+Use [AGENTS.md](AGENTS.md) and the existing plan for the current outcome. Record the scope,
+acceptance, smallest validation, and next step once. Add a separate design only when an unresolved
+contract needs it; do not create parallel task records, repeated approval rounds, or journal-only
+commits for routine work.
 
 Trellis tooling is retired; `xtask docs check` rejects tracked agent adapters, and `.trellis/tasks/`
 and `.trellis/workspace/` remain historical records.

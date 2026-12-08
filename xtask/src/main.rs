@@ -2075,7 +2075,6 @@ fn check_documentation() -> Result<(), String> {
         root.join("README.md"),
         root.join("AGENTS.md"),
         root.join("CLAUDE.md"),
-        root.join(".trellis/spec/guides/project-control.md"),
         guide_root.join("README.md"),
         root.join("docs/development/defensive-assurance-routing.md"),
     ] {
