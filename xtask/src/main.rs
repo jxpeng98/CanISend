@@ -1972,6 +1972,26 @@ fn check_documentation() -> Result<(), String> {
             smoke.display()
         ));
     }
+    if let Some(path) = run_git_lines(
+        &root,
+        &[
+            "ls-files",
+            "--",
+            ".agents",
+            ".claude",
+            ".codex",
+            ".trellis/agents",
+            ".trellis/scripts",
+            ".trellis/workflow.md",
+            ".trellis/config.yaml",
+        ],
+    )?
+    .first()
+    {
+        return Err(format!(
+            "retired agent adapter `{path}` is tracked; restore adapters only on an explicit owner request"
+        ));
+    }
     let release_runbooks = check_active_release_runbooks(&root)?;
     check_active_release_truth(&root)?;
     println!(
