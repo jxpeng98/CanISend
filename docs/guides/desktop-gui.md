@@ -8,8 +8,8 @@ generic Applications coexist in one Workspace without a Workspace mode. The firs
 at that boundary. The frontend never parses CLI output or reads `.canisend` internals.
 
 The latest publicly qualified checkpoint is
-[`v1.0.0-alpha.9`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-alpha.9), built from
-`4876c5669b7ae48ca053b5e06e0005419d2051f6`. Later `main` changes and local design previews are
+[`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1), built from
+`6e1397b79031cad54e794ccdc9edca2153f23b3e`. Later `main` changes and local design previews are
 not part of those published bytes. Workspace v3 remains an Alpha.6 historical contract; the App
 does not silently upgrade it through clean Workspace v4 setup.
 

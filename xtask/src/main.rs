@@ -2018,6 +2018,50 @@ fn current_public_checkpoint_tag(roadmap: &str) -> Result<&str, String> {
         .ok_or_else(|| "active 1.0 roadmap has no current public checkpoint tag".to_owned())
 }
 
+fn release_tags(text: &str) -> impl Iterator<Item = &str> {
+    text.match_indices('v').filter_map(move |(start, _)| {
+        let tail = &text[start + 1..];
+        let length = tail
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '-'))
+            .unwrap_or(tail.len());
+        let candidate = tail[..length].trim_end_matches(['.', '-']);
+        (!text[..start].ends_with(char::is_alphanumeric) && Version::parse(candidate).is_ok())
+            .then(|| &text[start..=start + candidate.len()])
+    })
+}
+
+fn public_checkpoint_claims(body: &str) -> Vec<String> {
+    const CLAIM: &str = "latest publicly qualified checkpoint";
+    let text = body.split_whitespace().collect::<Vec<_>>().join(" ");
+    let boundaries = [". ", "; "];
+    text.match_indices(CLAIM)
+        .flat_map(|(index, _)| {
+            let before = text[..index].strip_suffix(" is the ").map_or("", |head| {
+                let start = boundaries
+                    .iter()
+                    .filter_map(|boundary| head.rfind(boundary).map(|at| at + boundary.len()))
+                    .max()
+                    .unwrap_or(0);
+                &head[start..]
+            });
+            let after = text[index + CLAIM.len()..]
+                .strip_prefix(" is ")
+                .map_or("", |tail| {
+                    let end = boundaries
+                        .iter()
+                        .filter_map(|boundary| tail.find(boundary))
+                        .min()
+                        .unwrap_or(tail.len());
+                    &tail[..end]
+                });
+            release_tags(before)
+                .chain(release_tags(after))
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 fn check_active_release_truth_for_version(root: &Path, version: &Version) -> Result<(), String> {
     let roadmap_relative = "docs/superpowers/plans/2026-07-25-1.0-release-roadmap.md";
     let roadmap = fs::read_to_string(root.join(roadmap_relative))
@@ -2085,6 +2129,34 @@ fn check_active_release_truth_for_version(root: &Path, version: &Version) -> Res
         if !readme.contains(required) {
             return Err(format!("active README status is missing `{required}`"));
         }
+    }
+
+    let check_public_claims = |relative: &str, body: &str| match public_checkpoint_claims(body)
+        .into_iter()
+        .find(|tag| tag != public_tag)
+    {
+        Some(tag) => Err(format!(
+            "{relative} names `{tag}` as the latest publicly qualified checkpoint; the roadmap names `{public_tag}`"
+        )),
+        None => Ok(()),
+    };
+    check_public_claims("README.md", &readme)?;
+    let mut guides = fs::read_dir(root.join("docs/guides"))
+        .map_err(|error| format!("user guides are missing: {error}"))?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|error| format!("user guides could not be listed: {error}"))?;
+    guides.retain(|path| path.extension().is_some_and(|extension| extension == "md"));
+    guides.sort();
+    for path in guides {
+        let body = fs::read_to_string(&path)
+            .map_err(|error| format!("could not read {}: {error}", path.display()))?;
+        let relative = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .display()
+            .to_string();
+        check_public_claims(&relative, &body)?;
     }
 
     let release = fs::read_to_string(root.join("RELEASE.md"))
@@ -18336,11 +18408,24 @@ mod tests {
         for relative in [
             "docs/superpowers/plans",
             "docs/contracts",
+            "docs/guides",
+            "docs/notes",
             ".github/ISSUE_TEMPLATE",
             "release/history/0.7",
         ] {
             fs::create_dir_all(root.join(relative)).expect("create active-truth fixture path");
         }
+        let guide = root.join("docs/guides/known-limitations.md");
+        fs::write(
+            &guide,
+            "- `v1.0.0-alpha.5` is the latest publicly qualified checkpoint. Built once.\n",
+        )
+        .expect("write guide fixture");
+        fs::write(
+            root.join("docs/notes/old.md"),
+            "`v1.0.0-alpha.3` is the latest publicly qualified checkpoint.\n",
+        )
+        .expect("write historical note fixture");
         fs::write(
             root.join("docs/superpowers/plans/2026-07-25-1.0-release-roadmap.md"),
             "# CanISend generic framework 1.0 delivery roadmap\n\n\
@@ -18388,6 +18473,21 @@ mod tests {
         let version = Version::parse("1.0.0-alpha.5").expect("fixture version");
         check_active_release_truth_for_version(&root, &version)
             .expect("historical version text must not affect active truth");
+
+        for stale in [
+            "- `v1.0.0-alpha.4` is the latest publicly qualified checkpoint.\n",
+            "The latest publicly\nqualified checkpoint is\n[`v1.0.0-alpha.5`](https://example.invalid/tag/v1.0.0-alpha.4), built once.\n",
+        ] {
+            fs::write(&guide, stale).expect("write stale guide fixture");
+            let error = check_active_release_truth_for_version(&root, &version)
+                .expect_err("a guide must not name another public checkpoint");
+            assert!(error.contains("docs/guides/known-limitations.md names `v1.0.0-alpha.4`"));
+        }
+        fs::write(
+            &guide,
+            "The latest publicly qualified checkpoint is `v1.0.0-alpha.5`; later source differs.\n",
+        )
+        .expect("restore guide fixture");
 
         fs::write(
             root.join("README.md"),
