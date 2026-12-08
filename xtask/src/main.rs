@@ -2047,7 +2047,7 @@ fn check_documentation() -> Result<(), String> {
         (
             "known-limitations.md",
             &[
-                "v1.0.0-alpha.7",
+                "is the latest publicly qualified checkpoint",
                 "Pack installation",
                 "image-only PDFs",
                 "submission_performed: false",
