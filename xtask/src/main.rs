@@ -1246,7 +1246,129 @@ fn check_resources() -> Result<(), String> {
         return Err("embedded resource manifest is empty".to_owned());
     }
     check_typst_template_contract()?;
+    check_skill_references()?;
     println!("resources: ok");
+    Ok(())
+}
+
+// Shipped Skills may name only real MCP tools, parseable CLI invocations and existing identifiers.
+fn check_skill_references() -> Result<(), String> {
+    let root = repository_root();
+    let tools = extract_mcp_tools(
+        &fs::read_to_string(root.join("crates/canisend-mcp/src/lib.rs"))
+            .map_err(|error| format!("cannot read MCP router source: {error}"))?,
+    )?;
+    let leaves = canisend_cli::clap_leaf_paths();
+    let mut files = BTreeSet::new();
+    for entry in fs::read_dir(root.join("crates"))
+        .map_err(|error| format!("cannot list product crates: {error}"))?
+    {
+        let source = entry
+            .map_err(|error| format!("cannot list product crates: {error}"))?
+            .path()
+            .join("src");
+        if source.is_dir() {
+            collect_relative_files(&root, &source, &mut files)?;
+        }
+    }
+    collect_relative_files(
+        &root,
+        &root.join("crates/canisend-resources/resources"),
+        &mut files,
+    )?;
+    let mut source = String::new();
+    for file in files
+        .iter()
+        .filter(|file| file.ends_with(".rs") || file.ends_with(".json"))
+    {
+        source.push_str(
+            &fs::read_to_string(root.join(file))
+                .map_err(|error| format!("cannot read {file}: {error}"))?,
+        );
+    }
+    let mut references = 0;
+    for id in canisend_resources::ResourceId::ALL {
+        let resource = canisend_resources::get(id);
+        let path = resource.descriptor.path;
+        if !path.ends_with("/SKILL.md") {
+            continue;
+        }
+        let body =
+            std::str::from_utf8(resource.bytes).map_err(|_| format!("{path} is not UTF-8"))?;
+        for span in body.split('`').skip(1).step_by(2) {
+            let words = span.split_whitespace().collect::<Vec<_>>();
+            let fail = |detail: &str| format!("{path} references `{}`: {detail}", words.join(" "));
+            let Some(&first) = words.first() else {
+                continue;
+            };
+            references += 1;
+            if first.starts_with("canisend_") {
+                if !tools.contains(first) {
+                    return Err(fail("no such MCP tool"));
+                }
+            } else if first == "canisend"
+                || leaves
+                    .iter()
+                    .any(|leaf| leaf.split(' ').next() == Some(first))
+            {
+                let arguments = &words[usize::from(first == "canisend")..];
+                if arguments.iter().any(|word| word.starts_with("--")) {
+                    let mut invocations = vec![vec!["canisend"]];
+                    for word in arguments {
+                        let word = match *word {
+                            "PATH" => "workspace",
+                            "FILE" => "input.json",
+                            "PACK" => "org.canisend.academic-job",
+                            "HOST" => "codex",
+                            word => word,
+                        };
+                        invocations = invocations
+                            .into_iter()
+                            .flat_map(|prefix| {
+                                word.split('|').map(move |choice| {
+                                    let mut invocation = prefix.clone();
+                                    invocation.push(choice);
+                                    invocation
+                                })
+                            })
+                            .collect();
+                    }
+                    for invocation in invocations {
+                        canisend_cli::parse_arguments(&invocation).map_err(|error| fail(&error))?;
+                    }
+                } else {
+                    let command = arguments.join(" ");
+                    if !leaves
+                        .iter()
+                        .any(|leaf| *leaf == command || leaf.starts_with(&format!("{command} ")))
+                    {
+                        return Err(fail("no such CLI command"));
+                    }
+                }
+            } else {
+                for token in
+                    span.split(|c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c)))
+                {
+                    let identifier = match token.strip_prefix("--") {
+                        Some(flag) => flag.replace('-', "_"),
+                        None => token
+                            .strip_prefix("data.")
+                            .map_or(token, |path| path.rsplit('.').next().unwrap_or(path))
+                            .trim_matches(['.', '/', '-'])
+                            .to_owned(),
+                    };
+                    let machine = token.starts_with("--")
+                        || token.starts_with("data.")
+                        || token.starts_with("org.canisend.")
+                        || (identifier.contains('_') && !identifier.contains(['.', '/']));
+                    if machine && !source.contains(&identifier) {
+                        return Err(fail(&format!("`{identifier}` is not in product source")));
+                    }
+                }
+            }
+        }
+    }
+    println!("skill references: ok ({references} references)");
     Ok(())
 }
 
