@@ -1,17 +1,15 @@
-# CanISend 1.0.0-beta.13
+# CanISend 1.0.0-beta.14
 
-The CLI and its bundled Skills are available on npm `next`, Cargo and PyPI.
-The [release record](../RELEASE.md#beta13-registry-publication) lists the verified artifacts,
-public checksums and installation results.
+This release prepares the CLI and its bundled Skills for testing on npm `next`, Cargo and PyPI.
+The [release record](../RELEASE.md) tracks public artifacts and installation checks.
 
-- Give the Agent a CV or career notes to start a standalone draft. Add a job description
-  to tailor it. Open the Typst reference when a formatted deliverable is needed.
-- For industry openings, the Agent matches requirements to supported experience, prioritizes
-  relevant results on the CV and uses the letter to explain a concrete example.
-- Ask for a recruiter's read to see which evidence is visible, what to move or shorten,
-  and which hiring requirement needs clarification before sending.
-- Set up project Skills for Antigravity alongside Codex or Claude Code. Other stdio MCP
-  clients can use the generic setup. See the [Host guide](../docs/guides/agent-integration.md).
+- Built-in templates move to ModernPro CV 2.2.0 and ModernPro cover letter 1.1.0. New
+  academic Applications use Pack 1.0.4; existing Applications keep their original Pack and
+  templates.
+- The Materials Skill's Typst reference 4.0.3 pins the same versions for standalone drafts.
+  Both are published on Typst Universe. If Typst cannot obtain the exact `@preview` package,
+  the guidance switches only the namespace to `@local` and never substitutes another version.
+- serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
 
 After upgrading, run `canisend -w PATH ws upgrade` to refresh installed project Skills.
 Run `canisend -w PATH host setup --host HOST --guided` with your chosen Host and review its

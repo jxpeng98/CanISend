@@ -2,8 +2,8 @@
 
 ## Current state
 
-- Checked-in source: `1.0.0-beta.13`, published and verified on npm `next`, Cargo
-  and PyPI. The native npm and PyPI packages support macOS ARM64 and Linux GNU x86_64/arm64.
+- Checked-in source: `1.0.0-beta.14`, prepared for registry testing on npm `next`, Cargo
+  and PyPI. The last verified registry release is Beta.13.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.

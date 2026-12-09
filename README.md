@@ -120,11 +120,12 @@ through `workspace upgrade` with the published Beta.13 CLI.
 
 ## Current status
 
-The checked-in source version is `1.0.0-beta.13`, with clearer help across all 40 CLI commands,
+The checked-in source version is `1.0.0-beta.14`, with clearer help across all 40 CLI commands,
 shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
 commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
-Beta.13 adds Antigravity setup, standalone CV drafting, and recruiter feedback for industry
-applications. It is published on Cargo, npm `next`, and PyPI (`1.0.0b13`).
+Beta.14 updates the built-in ModernPro CV and cover letter templates to 2.2.0 and 1.1.0 and
+upgrades serde_json for three security advisories. Beta.13 is the latest verified release on
+Cargo, npm `next`, and PyPI (`1.0.0b13`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process
