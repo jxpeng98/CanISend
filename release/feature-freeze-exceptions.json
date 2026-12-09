@@ -1116,6 +1116,111 @@
         "RELEASE.md"
       ],
       "reason": "Record verified Beta.13 registry artifacts, public checksums, installation and upgrade results without changing qualification status."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "558b839dbf2c65efb7239c2acc47826212244bec",
+      "paths": [
+        ".gitattributes",
+        ".github/workflows/fast-ci.yml",
+        ".github/workflows/release.yml",
+        ".trellis/.gitignore",
+        ".trellis/.template-hashes.json",
+        ".trellis/.version",
+        ".trellis/NOTICE.md",
+        ".trellis/UPSTREAM_LICENSE_AGPL-3.0",
+        ".trellis/agents/check.md",
+        ".trellis/agents/implement.md",
+        ".trellis/config.yaml",
+        ".trellis/scripts/__init__.py",
+        ".trellis/scripts/add_session.py",
+        ".trellis/scripts/common/__init__.py",
+        ".trellis/scripts/common/active_task.py",
+        ".trellis/scripts/common/cli_adapter.py",
+        ".trellis/scripts/common/config.py",
+        ".trellis/scripts/common/developer.py",
+        ".trellis/scripts/common/git.py",
+        ".trellis/scripts/common/git_context.py",
+        ".trellis/scripts/common/io.py",
+        ".trellis/scripts/common/log.py",
+        ".trellis/scripts/common/packages_context.py",
+        ".trellis/scripts/common/paths.py",
+        ".trellis/scripts/common/safe_commit.py",
+        ".trellis/scripts/common/session_context.py",
+        ".trellis/scripts/common/task_context.py",
+        ".trellis/scripts/common/task_queue.py",
+        ".trellis/scripts/common/task_store.py",
+        ".trellis/scripts/common/task_utils.py",
+        ".trellis/scripts/common/tasks.py",
+        ".trellis/scripts/common/trellis_config.py",
+        ".trellis/scripts/common/types.py",
+        ".trellis/scripts/common/workflow_phase.py",
+        ".trellis/scripts/get_context.py",
+        ".trellis/scripts/get_developer.py",
+        ".trellis/scripts/hooks/linear_sync.py",
+        ".trellis/scripts/init_developer.py",
+        ".trellis/scripts/task.py",
+        ".trellis/spec/backend/database-guidelines.md",
+        ".trellis/spec/backend/directory-structure.md",
+        ".trellis/spec/backend/error-handling.md",
+        ".trellis/spec/backend/index.md",
+        ".trellis/spec/backend/logging-guidelines.md",
+        ".trellis/spec/backend/quality-guidelines.md",
+        ".trellis/spec/guides/code-reuse-thinking-guide.md",
+        ".trellis/spec/guides/cross-layer-thinking-guide.md",
+        ".trellis/spec/guides/index.md",
+        ".trellis/spec/guides/project-control.md",
+        ".trellis/workflow.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "THIRD_PARTY_NOTICES.md",
+        "xtask/src/main.rs"
+      ],
+      "reason": "Remove unused AGPL-licensed Trellis agent tooling and its CI exemptions, reject tracked agent adapters, and replace stale agent instructions with concise project rules."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "26cc0e4af28a54089774cd4efa486b7e1414d735",
+      "paths": [
+        "xtask/src/main.rs"
+      ],
+      "reason": "Reject active guides that name a public checkpoint other than the roadmap's after `docs/guides/README.md` and `desktop-gui.md` kept advertising `v1.0.0-alpha.9` as the latest qualified checkpoint."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "68824df1ad246f39e8f040e8afeb4ec4c3b26781",
+      "paths": [
+        "crates/canisend-cli/src/lib.rs",
+        "xtask/src/main.rs"
+      ],
+      "reason": "Verify shipped Skill tool names, CLI commands, flags and machine identifiers against the MCP catalogue, Clap parser and product source so Agent instructions cannot name what does not exist."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "0b3411b376321fbd835665d1cf1a9589bf23aaab",
+      "paths": [
+        ".github/workflows/fast-ci.yml"
+      ],
+      "reason": "Check Conventional Commit subjects on pull requests mechanically instead of relying on agent instruction prose."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "499fa335245486a2afed847a059b99c854db4288",
+      "paths": [
+        ".trellis/spec/backend/index.md",
+        ".trellis/spec/guides/project-control.md",
+        "AGENTS.md",
+        "xtask/src/main.rs"
+      ],
+      "reason": "Keep only the minimal agent instructions after a pre-registered blinded ablation found no score gain from the fuller instruction sets, and stop requiring the removed project-control guide."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "f7735d17502edd44ca4b1bf25fcfa943606d529b",
+      "paths": [
+        "xtask/src/main.rs"
+      ],
+      "reason": "Replace a stale `v1.0.0-alpha.7` marker from the Alpha.7 era with a required current-checkpoint claim in known limitations, validated against the roadmap."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
