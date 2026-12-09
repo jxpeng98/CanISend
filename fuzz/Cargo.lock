@@ -272,7 +272,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "canisend-contracts"
-version = "1.0.0-beta.13"
+version = "1.0.0-beta.14"
 dependencies = [
  "jsonschema",
  "schemars",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-core"
-version = "1.0.0-beta.13"
+version = "1.0.0-beta.14"
 dependencies = [
  "canisend-contracts",
  "hex",
@@ -308,7 +308,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-io"
-version = "1.0.0-beta.13"
+version = "1.0.0-beta.14"
 dependencies = [
  "canisend-contracts",
  "canisend-core",
@@ -333,7 +333,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-resources"
-version = "1.0.0-beta.13"
+version = "1.0.0-beta.14"
 dependencies = [
  "canisend-contracts",
  "hex",
