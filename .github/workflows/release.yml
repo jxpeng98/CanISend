@@ -240,7 +240,7 @@ jobs:
       - name: Reject active Python product files
         shell: bash
         run: |
-          if git ls-files | grep -E '(^|/)(pyproject\.toml|uv\.lock|requirements[^/]*\.txt|pytest\.ini|[^/]+\.py)$' | grep -Ev '^(\.trellis/scripts/|scripts/(sync_typst_templates|test_sync_typst_templates)\.py$)'; then
+          if git ls-files | grep -E '(^|/)(pyproject\.toml|uv\.lock|requirements[^/]*\.txt|pytest\.ini|[^/]+\.py)$' | grep -Ev '^scripts/(sync_typst_templates|test_sync_typst_templates)\.py$'; then
             echo "active Python product files are not allowed in the Rust-native release" >&2
             exit 1
           fi

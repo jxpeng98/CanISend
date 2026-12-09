@@ -3,8 +3,7 @@
 ## Toolchain
 
 Use the toolchain pinned in `rust-toolchain.toml`. CanISend's product, build, tests, and release
-artifacts do not depend on Python. Retained historical development scripts under `.trellis/` are
-optional; no Trellis installation, hook, or task runner is required to contribute.
+artifacts do not depend on Python. No Trellis installation, hook, or task runner is required.
 
 ## CLI-first development
 
@@ -83,15 +82,13 @@ do not create separate task, branch, PR or bookkeeping commits for each small ch
 
 ## Project control
 
-Use [AGENTS.md](AGENTS.md), the [project control guide](.trellis/spec/guides/project-control.md),
-and the existing plan for the current outcome. Record the scope, acceptance, smallest validation,
-and next step once. Add a separate design only when an unresolved contract needs it; do not create
-parallel task records, repeated approval rounds, or journal-only commits for routine work.
+Use [AGENTS.md](AGENTS.md) and the existing plan for the current outcome. Record the scope,
+acceptance, smallest validation, and next step once. Add a separate design only when an unresolved
+contract needs it; do not create parallel task records, repeated approval rounds, or journal-only
+commits for routine work.
 
-The owner requested removing project-local Trellis adapters on 2026-09-04;
-the 2026-09-10 audit removed the remaining tracked Claude integration. Existing plans,
-specs, and journals remain readable project material, including active plans under `.trellis/tasks/`.
-Do not run `trellis init` or `trellis update` unless explicitly reinstalling that workflow.
+Trellis tooling is retired; `xtask docs check` rejects tracked agent adapters, and `.trellis/tasks/`
+and `.trellis/workspace/` remain historical records.
 
 Keep Roadmap IDs, GitHub Issues/milestones, exact evidence, and feature-freeze exceptions aligned.
 For a local change without a public work item, record that projection as pending; publishing or

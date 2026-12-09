@@ -76,6 +76,18 @@ pub fn public_clap_leaf_paths() -> Vec<String> {
     clap_leaf_paths()
 }
 
+/// Parse arguments without running them; a help request is a valid parse.
+///
+/// # Errors
+///
+/// Returns Clap's message when the arguments do not parse.
+pub fn parse_arguments(arguments: &[&str]) -> Result<(), String> {
+    match Cli::try_parse_from(arguments) {
+        Err(error) if error.kind() != clap::error::ErrorKind::DisplayHelp => Err(error.to_string()),
+        _ => Ok(()),
+    }
+}
+
 #[derive(Debug, Subcommand)]
 enum Command {
     /// Coordinate local workers and collect their draft results.

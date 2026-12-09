@@ -225,10 +225,24 @@ jobs:
       - name: Reject active Python product files
         shell: bash
         run: |
-          tracked="$(git ls-files '*.py' pyproject.toml uv.lock | grep -Ev '^(\.trellis/scripts/|scripts/(sync_typst_templates|test_sync_typst_templates)\.py$)' || true)"
+          tracked="$(git ls-files '*.py' pyproject.toml uv.lock | grep -Ev '^scripts/(sync_typst_templates|test_sync_typst_templates)\.py$' || true)"
           if [[ -n "$tracked" ]]; then
             echo "Rust-native branch contains forbidden Python product files:" >&2
             echo "$tracked" >&2
+            exit 1
+          fi
+
+      - name: Check Conventional Commit subjects
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          invalid="$(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA" | grep -Ev '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^)]+\))?!?: .+' || true)"
+          if [[ -n "$invalid" ]]; then
+            echo "Commit subjects must follow Conventional Commits:" >&2
+            echo "$invalid" >&2
             exit 1
           fi
 
