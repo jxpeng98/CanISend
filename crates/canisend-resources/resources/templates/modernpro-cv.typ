@@ -4,8 +4,8 @@
 // Copyright (c) 2026
 // Author:  Academic Template Collective
 // License: MIT
-// Version: 2.1.2
-// Date:    2026-09-29
+// Version: 2.2.0
+// Date:    2026-11-29
 // Email:   maintainers@example.invalid
 ///////////////////////////////
 
@@ -38,16 +38,16 @@
   photo-width: 16mm,
   photo-height: 20mm,
 
-  section-gap: 1.3em,
+  section-gap: 2em,
   section-content-gap: 0.85em,
-  item-gap: 1.2em,
+  item-gap: 1.45em,
   entry-row-gap: 0.7em,
   description-gap: 0.78em,
   header-row-gap: 3pt,
   header-rule-gap: 7pt,
   header-content-gap: 12pt,
-  body-leading: 0.55em,
-  list-spacing: 0.78em,
+  body-leading: 0.62em,
+  list-spacing: 0.86em,
   rule-stroke: 0.4pt,
   section-tracking: 0.08em,
 )
@@ -69,7 +69,7 @@
   )
 } else if preset == "relaxed" or preset == "spacious" {
   (
-    section-gap: 1.6em,
+    section-gap: 2em,
     section-content-gap: 1.05em,
     item-gap: 1.5em,
     entry-row-gap: 0.88em,
@@ -96,6 +96,9 @@
 }
 
 #let cv-style = state("modernpro-cv-style", default-cv-style)
+
+// Match a tight Typst list when a helper needs a concrete vertical gap.
+#let _list-item-gap(style) = if style.list-spacing == auto { par.leading } else { style.list-spacing }
 
 #let is-filled(value) = value != none and value != [] and value != ""
 
@@ -131,6 +134,93 @@
 // restores a shared baseline and survives a title that wraps.
 #let _cap-shift(style) = 0.7 * (style.item-title-size - style.small-size)
 
+// Narrow columns stack the date under the label so long labels do not wrap into
+// cramped slivers beside the right-hand rail.
+#let _narrow-column-width = 9cm
+
+#let _join-or-stack(first, joined, stacked) = layout(size => {
+  let line = [#first #joined]
+  if measure(line).width <= size.width { line } else { [#first\ #stacked] }
+})
+
+#let _date-token = "(?:(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?\\s+)?\\d{2}[0-9A-Z]{2}|present|Present|now|Now|today|Today|current)"
+#let _date-range-re = regex("\\b(" + _date-token + ")\\s*--?\\s*(" + _date-token + ")\\b")
+
+#let _normalize-date(value) = {
+  if type(value) != str {
+    return value
+  }
+  value.replace(_date-range-re, m => m.captures.first() + "–" + m.captures.last())
+}
+
+// Extract plain text from a string or content value for PDF metadata.
+#let _plain-text(value) = {
+  if value == none {
+    ""
+  } else if type(value) == str {
+    value
+  } else if type(value) == content {
+    if value.has("text") {
+      value.text
+    } else if value.has("children") {
+      value.children.map(_plain-text).join()
+    } else if value.has("child") {
+      _plain-text(value.child)
+    } else if value.has("body") {
+      _plain-text(value.body)
+    } else if value.func() == [ ].func() or value.func() == linebreak {
+      " "
+    } else if value.func() == smartquote {
+      if value.double { "\"" } else { "'" }
+    } else {
+      ""
+    }
+  } else {
+    ""
+  }
+}
+
+// Allow a paragraph taller than a full region to flow across pages.
+#let _keep-entry-details(content, size) = {
+  show par: it => block(breakable: measure(it, width: size.width).height > size.height, it)
+  show list: it => {
+    if it.children.all(c => c.body.func() == block and c.body.at("breakable", default: true) == false) {
+      it
+    } else {
+      list(
+        tight: it.tight,
+        marker: it.marker,
+        indent: it.indent,
+        body-indent: it.body-indent,
+        spacing: it.spacing,
+        ..it.children.map(c => list.item(block(breakable: false, above: 0pt, below: 0pt, c.body))),
+      )
+    }
+  }
+  show enum: it => {
+    if it.children.all(c => c.body.func() == block and c.body.at("breakable", default: true) == false) {
+      it
+    } else {
+      enum(
+        tight: it.tight,
+        numbering: it.numbering,
+        start: it.start,
+        reversed: it.reversed,
+        full: it.full,
+        indent: it.indent,
+        body-indent: it.body-indent,
+        spacing: it.spacing,
+        number-align: it.number-align,
+        ..it.children.map(c => enum.item(
+          c.at("number", default: auto),
+          block(breakable: false, above: 0pt, below: 0pt, c.body),
+        )),
+      )
+    }
+  }
+  content
+}
+
 // Structural gaps are weak so an entry's trailing gap and the following
 // section gap collapse to the larger value instead of stacking.
 #let sectionsep = context {
@@ -159,15 +249,19 @@
         )[#upper[#title]]
       ]
     }
-    block(sticky: true, above: 0pt, below: 0pt)[
-      #grid(
-        columns: (auto, 1fr),
-        column-gutter: 0.7em,
-        align: horizon,
-        label,
-        line(length: 100%, stroke: style.rule-stroke + style.rule),
-      )
-    ]
+    block(sticky: true, above: 0pt, below: 0pt, layout(size => {
+      if size.width - measure(label).width < 2.2em.to-absolute() {
+        label
+      } else {
+        grid(
+          columns: (auto, 1fr),
+          column-gutter: 0.7em,
+          align: horizon,
+          label,
+          line(length: 100%, stroke: style.rule-stroke + style.rule),
+        )
+      }
+    }))
     v(style.section-content-gap)
   }
 }
@@ -181,23 +275,29 @@
 }
 
 // Entry header: a left block carrying the title and its qualifiers, and a right
-// rail carrying nothing but the date. Location folds into the left meta line so
-// the right edge stays a single clean column.
+// rail carrying nothing but the date. Location follows the meta on its line, or
+// starts the next line when both do not fit, so the right edge stays a single
+// clean column. In narrow columns (< 9cm), the date sits on its own muted line
+// under the title.
 #let _entry-header(
   title: none,
   date: none,
   meta: none,
   location: none,
+  narrow: false,
+  sticky: true,
 ) = {
   context {
     let style = cv-style.get()
+    let rendered-date = _normalize-date(date)
     // Keep the institution or degree in regular text and use colour, rather
     // than another italic layer, to quieten the dense middle of an academic CV.
     let qualifier = if is-filled(meta) and is-filled(location) {
-      [
-        #text(style.meta-size, fill: style.text)[#meta]
-        #text(style.meta-size, fill: style.muted)[ · #location]
-      ]
+      _join-or-stack(
+        text(style.meta-size, fill: style.text)[#meta],
+        text(style.meta-size, fill: style.muted)[ · #location],
+        text(style.meta-size, fill: style.muted)[#location],
+      )
     } else if is-filled(meta) {
       text(style.meta-size, fill: style.text)[#meta]
     } else if is-filled(location) {
@@ -206,27 +306,43 @@
       none
     }
 
-    if is-filled(title) or is-filled(date) or is-filled(qualifier) {
+    if is-filled(title) or is-filled(rendered-date) or is-filled(qualifier) {
       // Implicit paragraph spacing would swamp the rhythm tokens, so every gap
       // inside an entry is an explicit v() and the blocks contribute none.
-      block(breakable: false, sticky: true, above: 0pt, below: 0pt)[
-        #block(above: 0pt, below: 0pt)[
-          #grid(
-            columns: (1fr, auto),
-            column-gutter: 1em,
-            [
-              #if is-filled(title) {
-                text(style.item-title-size, fill: style.subheading, weight: "bold")[#title]
-              }
-            ],
-            [
-              #if is-filled(date) {
-                v(_cap-shift(style))
-                align(right, text(style.small-size, fill: style.muted)[#date])
-              }
-            ],
-          )
-        ]
+      block(breakable: false, sticky: sticky, above: 0pt, below: 0pt)[
+        #if narrow {
+          if is-filled(title) {
+            block(above: 0pt, below: 0pt)[
+              #text(style.item-title-size, fill: style.subheading, weight: "bold")[#title]
+            ]
+          }
+          if is-filled(rendered-date) {
+            if is-filled(title) {
+              v(style.entry-row-gap)
+            }
+            block(above: 0pt, below: 0pt)[
+              #align(left, text(style.small-size, fill: style.muted)[#rendered-date])
+            ]
+          }
+        } else {
+          block(above: 0pt, below: 0pt)[
+            #grid(
+              columns: (1fr, auto),
+              column-gutter: 1em,
+              [
+                #if is-filled(title) {
+                  text(style.item-title-size, fill: style.subheading, weight: "bold")[#title]
+                }
+              ],
+              [
+                #if is-filled(rendered-date) {
+                  v(_cap-shift(style))
+                  align(right, text(style.small-size, fill: style.muted)[#rendered-date])
+                }
+              ],
+            )
+          ]
+        }
         #if is-filled(qualifier) {
           v(style.entry-row-gap)
           block(above: 0pt, below: 0pt)[
@@ -238,7 +354,7 @@
   }
 }
 
-#let _entry-description(content) = {
+#let _entry-description(content, size) = {
   if is-filled(content) {
     context {
       let style = cv-style.get()
@@ -248,7 +364,7 @@
       show enum: set block(above: 0pt, below: 0pt)
       v(style.description-gap)
       block(above: 0pt, below: 0pt)[
-        #text(style.body-size, fill: style.text)[#content]
+        #text(style.body-size, fill: style.text)[#_keep-entry-details(content, size)]
       ]
     }
   }
@@ -259,18 +375,66 @@
   v(style.item-gap, weak: true)
 }
 
+// Assemble a complete entry with narrow-column date stacking and page-break
+// guards: short entries (~6 lines or fewer) move whole; longer entries keep
+// their header with the first detail line and break only between bullets.
+#let _entry-block(
+  title: none,
+  date: none,
+  meta: none,
+  location: none,
+  description: none,
+) = {
+  let has-desc = is-filled(description)
+  layout(size => context {
+    let style = cv-style.get()
+    let narrow = size.width < _narrow-column-width
+    if has-desc {
+      let header = _entry-header(
+        title: title,
+        date: date,
+        meta: meta,
+        location: location,
+        narrow: narrow,
+        sticky: true,
+      )
+      let desc = _entry-description(description, size)
+      let combined = [#header#desc]
+      let line-step = measure(text(style.body-size)[Ag]).height + style.body-leading.to-absolute()
+      let short-limit = (
+        6 * line-step
+          + style.entry-row-gap.to-absolute()
+          + style.description-gap.to-absolute()
+          + _list-item-gap(style).to-absolute()
+      )
+      if measure(combined, width: size.width).height <= short-limit {
+        block(breakable: false, above: 0pt, below: 0pt)[#combined]
+      } else {
+        header
+        desc
+      }
+    } else {
+      _entry-header(
+        title: title,
+        date: date,
+        meta: meta,
+        location: location,
+        narrow: narrow,
+        sticky: false,
+      )
+    }
+  })
+  _entry-finish()
+}
+
 // Education part
 #let education(institution: none, major: none, date: none, location: none, description: none) = {
-  _entry-header(title: institution, date: date, meta: major, location: location)
-  _entry-description(description)
-  _entry-finish()
+  _entry-block(title: institution, date: date, meta: major, location: location, description: description)
 }
 
 // Projects
 #let project(title, date, info) = {
-  _entry-header(title: title, date: date)
-  _entry-description(info)
-  _entry-finish()
+  _entry-block(title: title, date: date, description: info)
 }
 
 // Summary or short description.
@@ -286,9 +450,7 @@
 
 // Job title
 #let job(position: none, institution: none, location: none, date: none, description: none) = {
-  _entry-header(title: position, date: date, meta: institution, location: location)
-  _entry-description(description)
-  _entry-finish()
+  _entry-block(title: position, date: date, meta: institution, location: location, description: description)
 }
 
 // Recommended semantic name for job entries.
@@ -317,15 +479,17 @@
   }
 }
 
-#let oneline-title-item(title: none, content: none) = {
-  context {
-    let style = cv-style.get()
-    if is-filled(title) {
-      text(style.body-size, fill: style.subheading, weight: "bold")[#title: ]
-    }
-    if is-filled(content) {
-      text(style.body-size, fill: style.text)[#content \ ]
-    }
+#let oneline-title-item(title: none, content: none) = context {
+  let style = cv-style.get()
+  if is-filled(title) or is-filled(content) {
+    block(above: 0pt, below: _list-item-gap(style), {
+      if is-filled(title) {
+        text(style.body-size, fill: style.subheading, weight: "bold")[#title: ]
+      }
+      if is-filled(content) {
+        text(style.body-size, fill: style.text)[#content]
+      }
+    })
   }
 }
 
@@ -348,9 +512,7 @@
 }
 
 #let twoline-item(entry1: none, entry2: none, entry3: none, entry4: none, description: none) = {
-  _entry-header(title: entry1, date: entry2, meta: entry3, location: entry4)
-  _entry-description(description)
-  _entry-finish()
+  _entry-block(title: entry1, date: entry2, meta: entry3, location: entry4, description: description)
 }
 
 #let entry(
@@ -370,20 +532,42 @@
 )
 
 #let award(award: none, institution: none, date: none) = {
-  context {
+  layout(size => context {
     let style = cv-style.get()
+    let rendered-date = _normalize-date(date)
     let label = if is-filled(award) and is-filled(institution) {
-      [#award · #institution]
+      _join-or-stack(award, [· #institution], institution)
     } else {
       _first-filled((award, institution))
     }
-    grid(
-      columns: (1fr, auto),
-      column-gutter: 1em,
-      text(style.body-size, fill: style.text)[#label],
-      align(right, text(style.small-size, fill: style.muted)[#date]),
-    )
-    v(style.entry-row-gap, weak: true)
+    if size.width < _narrow-column-width {
+      block(breakable: false, above: 0pt, below: 0pt)[
+        #if is-filled(label) {
+          block(above: 0pt, below: 0pt)[
+            #text(style.body-size, fill: style.text)[#label]
+          ]
+        }
+        #if is-filled(rendered-date) {
+          if is-filled(label) {
+            v(style.body-leading * 0.75)
+          }
+          block(above: 0pt, below: 0pt)[
+            #align(left, text(style.small-size, fill: style.muted)[#rendered-date])
+          ]
+        }
+      ]
+    } else {
+      grid(
+        columns: (1fr, auto),
+        column-gutter: 1em,
+        text(style.body-size, fill: style.text)[#label],
+        align(right, text(style.small-size, fill: style.muted)[#rendered-date]),
+      )
+    }
+  })
+  context {
+    let style = cv-style.get()
+    v(_list-item-gap(style), weak: true)
   }
 }
 
@@ -638,9 +822,10 @@
     default: "default",
   )
   let rhythm = cv-rhythm(resolved-preset)
+  let resolved-date-format = _option(options, "date-format", "[day] [month repr:long] [year]")
   let resolved-date = _option(options, "date", date)
   if resolved-date == none {
-    resolved-date = datetime.today().display()
+    resolved-date = datetime.today().display(resolved-date-format)
   }
   let resolved-continue-header = as-bool(_option-any(layout, ("continue-header", "continued-header"), continue-header))
   let resolved-margin = _option(layout, "margin", margin)
@@ -722,6 +907,7 @@
     lastupdated: as-bool(_option-any(options, ("lastupdated", "last-updated"), lastupdated)),
     pagecount: as-bool(_option-any(options, ("pagecount", "page-count"), pagecount)),
     date: resolved-date,
+    paper: _option(layout, "paper", none),
     columns: _option(layout, "columns", (1fr, 2fr)),
     column-gutter: _option(layout, "column-gutter", 1.8em),
     contact-layout: _option(layout, "contact-layout", "stacked"),
@@ -731,14 +917,15 @@
       "header-height",
       if is-filled(resolved-photo) { style.photo-height } else { 17mm },
     ),
-    header-ascent: _option(layout, "header-ascent", 0.8em),
+    header-ascent: _option(layout, "header-ascent", style.header-content-gap),
   )
 }
 
 #let cv-footer(cfg) = context {
   let style = cfg.style
   let current-page = counter(page).get().first()
-  let show-page = cfg.pagecount and (not cfg.continue-header or current-page == 1)
+  let total-pages = counter(page).final().first()
+  let show-page = cfg.pagecount and total-pages > 1 and (not cfg.continue-header or current-page == 1)
   set text(style.footer-size, fill: style.muted)
   grid(
     columns: (1fr, auto),
@@ -873,6 +1060,8 @@
   } else {
     [Curriculum vitae]
   }
+  set text(bottom-edge: "descender")
+  set par(spacing: 0pt, first-line-indent: 0em)
   block(breakable: false)[
     #grid(
       columns: (1fr, auto),
@@ -886,6 +1075,7 @@
 }
 
 #let render-cv-page(cfg, body) = {
+  set page(paper: cfg.paper) if cfg.paper != none
   set page(footer: cv-footer(cfg))
   if cfg.continue-header {
     set page(
@@ -949,26 +1139,42 @@
     default-bottom: if columns == 2 { 1.5cm } else { 1.3cm },
   )
 
-  cv-style.update(cfg.style)
-  set text(font: cfg.font-type, size: cfg.style.body-size, fill: cfg.style.text)
-  // Only consecutive paragraphs use this; explicit rhythm gaps drop the weak
-  // paragraph spacing next to them, so it never doubles up on a token.
-  set par(leading: cfg.style.body-leading, spacing: 0.9em)
-  set list(indent: 1em, body-indent: 0.45em, spacing: cfg.style.list-spacing)
-  show link: set text(fill: cfg.style.accent)
-  set cite(form: "full")
+  let plain-name = _plain-text(cfg.name).replace("\u{a0}", " ").replace(regex("\\s+"), " ").trim()
 
-  let body = if columns == 2 {
-    grid(
-      columns: cfg.columns,
-      column-gutter: cfg.column-gutter,
-      left, right,
+  context {
+    set document(
+      title: if document.title == none and plain-name != "" {
+        plain-name + " — Curriculum vitae"
+      } else {
+        document.title
+      },
+      author: if document.author == () and plain-name != "" {
+        plain-name
+      } else {
+        document.author
+      },
     )
-  } else {
-    mainbody
-  }
+    cv-style.update(cfg.style)
+    set text(font: cfg.font-type, size: cfg.style.body-size, fill: cfg.style.text)
+    // Only consecutive paragraphs use this; explicit rhythm gaps drop the weak
+    // paragraph spacing next to them, so it never doubles up on a token.
+    set par(leading: cfg.style.body-leading, spacing: 0.9em)
+    set list(indent: 1em, body-indent: 0.45em, spacing: cfg.style.list-spacing)
+    show link: set text(fill: cfg.style.accent)
+    set cite(form: "full")
 
-  render-cv-page(cfg, body)
+    let body = if columns == 2 {
+      block(above: 0pt, grid(
+        columns: cfg.columns,
+        column-gutter: cfg.column-gutter,
+        left, right,
+      ))
+    } else {
+      mainbody
+    }
+
+    render-cv-page(cfg, body)
+  }
 }
 
 #let cv-single(
@@ -1050,7 +1256,7 @@
   [],
 )
 // CanISend offline adapter. The package implementation above is copied from
-// @preview/modernpro-cv:2.1.2; this adapter projects the structured document
+// @preview/modernpro-cv:2.2.0; this adapter projects the structured document
 // record without package imports, filesystem access, or system-font lookup.
 #let canisend_field(data, keys, fallback: none) = {
   let matches = data.fields.filter(field => keys.contains(field.key) and field.value != "")

@@ -1127,6 +1127,25 @@
         "release/dependency-advisory-exceptions.json"
       ],
       "reason": "Upgrade serde_json to 1.0.157 to clear RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 from the cargo-deny gate, move the fuzz pin and lock to the same release and rebind the existing bounded reviews to the new Cargo lock without changing their dates."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "7dafc709214a3555de9ba4c876ddfb24ceb29546",
+      "paths": [
+        "AGENTS.md",
+        "crates/canisend-resources/history/academic-job.json",
+        "crates/canisend-resources/resources/manifest.json",
+        "crates/canisend-resources/resources/skills/canisend-materials/references/typst.md",
+        "crates/canisend-resources/resources/templates/modernpro-coverletter.typ",
+        "crates/canisend-resources/resources/templates/modernpro-cv.typ",
+        "crates/canisend-resources/resources/workflow-packs/org.canisend.academic-job/manifest.json",
+        "release/alpha-package-contract.json",
+        "release/modernpro-sources.json",
+        "release/typst-template-contract.json",
+        "scripts/sync_typst_templates.py",
+        "scripts/test_sync_typst_templates.py"
+      ],
+      "reason": "Synchronize the owner-requested ModernPro CV 2.2.0 and coverletter 1.1.0 templates and add a same-named @local fallback to Preview guidance when Typst cannot obtain the exact @preview version; preserve exact-Pack history and offline rendering."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
