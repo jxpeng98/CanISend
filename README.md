@@ -30,13 +30,13 @@ canisend doctor
 ```
 
 `next` tracks testing releases; the default `latest` tag may be older.
-Beta.13 is the current independently verified registry release.
+Beta.14 is the current independently verified registry release.
 The package includes the native CLI and its resources; no Rust toolchain is needed.
 
 Other ways to install this testing version:
 
-- **Cargo:** `cargo install canisend --version 1.0.0-beta.13 --locked` (requires Rust 1.97+ and native build tools).
-- **PyPI, macOS Apple Silicon or Linux GNU x86_64/arm64:** `python -m pip install canisend==1.0.0b13` inside a virtual environment. No Rust toolchain is needed.
+- **Cargo:** `cargo install canisend --version 1.0.0-beta.14 --locked` (requires Rust 1.97+ and native build tools).
+- **PyPI, macOS Apple Silicon or Linux GNU x86_64/arm64:** `python -m pip install canisend==1.0.0b14` inside a virtual environment. No Rust toolchain is needed.
 
 See [installation options](docs/guides/installation.md) for setup and upgrade commands.
 
@@ -116,7 +116,7 @@ See [upgrade and recovery](docs/guides/upgrade-and-rollback.md).
 For standalone CV, cover-letter and statement authoring, the updated source Agent guidance
 records pinned Typst `@preview` imports and examples. See the
 [template guide](docs/guides/typst-templates.md); project Skills receive those instructions
-through `workspace upgrade` with the published Beta.13 CLI.
+through `workspace upgrade` with the published Beta.14 CLI.
 
 ## Current status
 
@@ -124,8 +124,8 @@ The checked-in source version is `1.0.0-beta.14`, with clearer help across all 4
 shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
 commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
 Beta.14 updates the built-in ModernPro CV and cover letter templates to 2.2.0 and 1.1.0 and
-upgrades serde_json for three security advisories. Beta.13 is the latest verified release on
-Cargo, npm `next`, and PyPI (`1.0.0b13`).
+upgrades serde_json for three security advisories. It is published on Cargo, npm `next`, and
+PyPI (`1.0.0b14`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process

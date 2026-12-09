@@ -1,7 +1,8 @@
 # CanISend 1.0.0-beta.14
 
-This release prepares the CLI and its bundled Skills for testing on npm `next`, Cargo and PyPI.
-The [release record](../RELEASE.md) tracks public artifacts and installation checks.
+The CLI and its bundled Skills are available on npm `next`, Cargo and PyPI.
+The [release record](../RELEASE.md#beta14-registry-publication) lists the verified artifacts,
+public checksums and installation results.
 
 - Built-in templates move to ModernPro CV 2.2.0 and ModernPro cover letter 1.1.0. New
   academic Applications use Pack 1.0.4; existing Applications keep their original Pack and
