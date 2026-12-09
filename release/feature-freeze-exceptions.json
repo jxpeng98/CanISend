@@ -1116,6 +1116,17 @@
         "RELEASE.md"
       ],
       "reason": "Record verified Beta.13 registry artifacts, public checksums, installation and upgrade results without changing qualification status."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "4973026b8d9644fd066a097cbf691b92ae7a5402",
+      "paths": [
+        "Cargo.lock",
+        "fuzz/Cargo.lock",
+        "fuzz/Cargo.toml",
+        "release/dependency-advisory-exceptions.json"
+      ],
+      "reason": "Upgrade serde_json to 1.0.157 to clear RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 from the cargo-deny gate, move the fuzz pin and lock to the same release and rebind the existing bounded reviews to the new Cargo lock without changing their dates."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
