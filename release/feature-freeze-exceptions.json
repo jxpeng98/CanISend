@@ -1174,6 +1174,14 @@
         "xtask/Cargo.toml"
       ],
       "reason": "Prepare the owner-requested Beta.14 registry testing release so the ModernPro CV 2.2.0 and cover letter 1.1.0 templates and the serde_json advisory fix reach npm next, Cargo and PyPI."
+    },
+    {
+      "class": "release-evidence",
+      "commit": "07a6695d748d9ed8bf992aaa9a152780d686ebf4",
+      "paths": [
+        "RELEASE.md"
+      ],
+      "reason": "Record verified Beta.14 registry artifacts, public checksums, installation, template and upgrade results without changing qualification status."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",

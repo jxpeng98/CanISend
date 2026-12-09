@@ -2,8 +2,8 @@
 
 ## Current state
 
-- Checked-in source: `1.0.0-beta.14`, prepared for registry testing on npm `next`, Cargo
-  and PyPI. The last verified registry release is Beta.13.
+- Checked-in source: `1.0.0-beta.14`, published and verified on npm `next`, Cargo
+  and PyPI. The native npm and PyPI packages support macOS ARM64 and Linux GNU x86_64/arm64.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.
@@ -213,6 +213,36 @@ No Git tag or GitHub Release was created. Actual human academic acceptance, curr
 qualification, the consented cohort and full signed native qualification remain pending. The new
 human trial is prepared separately under `dist/beta12-host-acceptance/`; no user observation is
 marked passed. Formal RC and Stable gates are unchanged.
+
+## Beta.14 registry publication
+
+[Registry run 48311295032](https://github.com/jxpeng98/CanISend/actions/runs/48311295032) published the CLI from protected commit
+`bb3326bc20543a15cee40a523604db616ba1255b` on 2026-12-09. This testing release ships ModernPro CV
+2.2.0 and ModernPro cover letter 1.1.0 and upgrades serde_json to 1.0.157.
+
+- npm `canisend@1.0.0-beta.14` is on `next`; `latest` still points to Beta.3. The public tarball
+  matches the retained candidate, has a verified registry signature and provenance attestation,
+  and has SHA-256 `61a1a31bbfabc3a0d62822257895a6286f6f892210640962ccd75912329b7e11`.
+- PyPI published three wheels at `1.0.0b14`. All three public files match their build
+  candidates and PyPI digests.
+- All eight crates.io archives match their public SHA-256 checksums and carry the release
+  commit in their Cargo source metadata.
+
+| PyPI wheel | SHA-256 |
+| --- | --- |
+| `canisend-1.0.0b14-py3-none-macosx_11_0_arm64.whl` | `07c96df23f2978897cebe71a4d9b51eace66d4eedad4aa30fe882a6656fecfa5` |
+| `canisend-1.0.0b14-py3-none-manylinux_2_35_aarch64.whl` | `e96a5a7426b58423225337ea74ad3d348ac6cb7d15cef253c7740e65b37f6033` |
+| `canisend-1.0.0b14-py3-none-manylinux_2_35_x86_64.whl` | `f5672eef4480da288af187bb7a5182f5b44073d96fcfa9c06a9cc9648cb63136` |
+
+The release run installed the npm package on Linux GNU x86_64/arm64 and the wheels on those
+targets plus macOS ARM64. Fresh macOS ARM64 installations from the public npm package and wheel
+passed version, doctor and Workspace checks. The installed Materials Skill pins
+`@preview/modernpro-cv:2.2.0` and `@preview/modernpro-coverletter:1.1.0`; its CV, cover letter
+and statement examples compiled with Typst 0.15.1 from Typst Universe with an empty package cache.
+Upgrading Workspaces created with the published Beta.13 refreshed that guidance, preserved user
+edits and rejected an edited managed file before mutation. Existing `templates/` snapshots keep
+their original copies.
+The exact verification record is `dist/beta14-registry-publication/verification.json`.
 
 ## Beta.13 registry publication
 
