@@ -75,11 +75,13 @@ class TemplateSyncTest(unittest.TestCase):
                         for directory in inputs:
                             version = sync.tomllib.loads((directory / "typst.toml").read_text())["package"]["version"]
                             self.assertIn(f"@preview/{directory.name}:{version}", guide)
+                            self.assertIn(f"@local/{directory.name}:{version}", guide)
                             self.assertNotIn(f"@preview/{directory.name}:{pins[directory.name]['version']}", guide)
                 for path in [root / "AGENTS.md", root / "docs/guides/typst-templates.md"]:
                     for directory in inputs:
                         version = sync.tomllib.loads((directory / "typst.toml").read_text())["package"]["version"]
                         self.assertIn(f"@preview/{directory.name}:{version}", path.read_text())
+                self.assertIn("same-named `@local` package and version", (root / "AGENTS.md").read_text())
                 snapshot = {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
                 sync.synchronize(*inputs, check=True)
                 sync.synchronize(*inputs)

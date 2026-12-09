@@ -4,21 +4,21 @@
     "package": "modernpro-cv",
     "repository": "https://github.com/jxpeng98/Typst-CV-Resume",
     "source_entrypoint": "modernpro-cv.typ",
-    "source_commit": "e59cd8726cca48b8b29534a786a56900195a3bc9",
-    "source_sha256": "2ab8d67d619f8060e8a404a6e0167ef0243c1c702f3953d7197789f9278719e8",
-    "source_bytes": 30644,
+    "source_commit": "d5c83de55cc9ec1a64bbe41901b9686f624e9e17",
+    "source_sha256": "5e9473021a5efe12a034be25a7c8ec64ca2bbd16b6f3a502d8c77b61c9e0d9a0",
+    "source_bytes": 37674,
     "source_patches": [],
-    "version": "2.1.2"
+    "version": "2.2.0"
   },
   "modernpro-coverletter": {
     "license": "MIT",
     "package": "modernpro-coverletter",
     "repository": "https://github.com/jxpeng98/typst-coverletter",
     "source_entrypoint": "modernpro-coverletter.typ",
-    "source_commit": "e93ca659e5da75ae2268cf2a9b41ce5f9f9835a0",
-    "source_sha256": "667e2d002e780b498a090e6c5db1bdea29d978012a2fcde93083e18319b6286f",
-    "source_bytes": 26530,
+    "source_commit": "1becba737b9d7919878117a7804640dabcb4614c",
+    "source_sha256": "494eb17ece6c7a48e5c99dc70a35c944cee4183aba59fc676ba65a484100ea66",
+    "source_bytes": 28284,
     "source_patches": [],
-    "version": "1.0.3"
+    "version": "1.1.0"
   }
 }

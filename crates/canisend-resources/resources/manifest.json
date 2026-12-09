@@ -27,7 +27,7 @@
   {"id":"skill.canisend-intake","kind":"agent","path":"skills/canisend-intake/SKILL.md","version":"4.0.4"},
   {"id":"skill.canisend-intake.openai","kind":"agent","path":"skills/canisend-intake/agents/openai.yaml","version":"4.0.1"},
   {"id":"skill.canisend-materials","kind":"agent","path":"skills/canisend-materials/SKILL.md","version":"4.0.7"},
-  {"id":"skill.canisend-materials.typst","kind":"agent","path":"skills/canisend-materials/references/typst.md","version":"4.0.2"},
+  {"id":"skill.canisend-materials.typst","kind":"agent","path":"skills/canisend-materials/references/typst.md","version":"4.0.3"},
   {"id":"skill.canisend-materials.openai","kind":"agent","path":"skills/canisend-materials/agents/openai.yaml","version":"4.0.3"},
   {"id":"skill.canisend-review-export","kind":"agent","path":"skills/canisend-review-export/SKILL.md","version":"4.0.6"},
   {"id":"skill.canisend-review-export.openai","kind":"agent","path":"skills/canisend-review-export/agents/openai.yaml","version":"4.0.1"},
@@ -89,8 +89,8 @@
   {"id":"schema.workspace-status","kind":"schema","path":"schemas/v2/workspace-status.schema.json","version":"2.0.0"},
   {"id":"template.application-document","kind":"template","path":"templates/application-document.typ","version":"2.0.0"},
   {"id":"template.cover-letter","kind":"template","path":"templates/cover-letter.typ","version":"2.0.0"},
-  {"id":"template.modernpro-cv","kind":"template","path":"templates/modernpro-cv.typ","version":"2.1.2"},
-  {"id":"template.modernpro-coverletter","kind":"template","path":"templates/modernpro-coverletter.typ","version":"1.0.3"},
-  {"id":"workflow-pack.org.canisend.academic-job","kind":"workflow-pack","path":"workflow-packs/org.canisend.academic-job/manifest.json","version":"1.0.3"},
+  {"id":"template.modernpro-cv","kind":"template","path":"templates/modernpro-cv.typ","version":"2.2.0"},
+  {"id":"template.modernpro-coverletter","kind":"template","path":"templates/modernpro-coverletter.typ","version":"1.1.0"},
+  {"id":"workflow-pack.org.canisend.academic-job","kind":"workflow-pack","path":"workflow-packs/org.canisend.academic-job/manifest.json","version":"1.0.4"},
   {"id":"workflow-pack.org.canisend.generic-application","kind":"workflow-pack","path":"workflow-packs/org.canisend.generic-application/manifest.json","version":"1.0.0"}
 ]

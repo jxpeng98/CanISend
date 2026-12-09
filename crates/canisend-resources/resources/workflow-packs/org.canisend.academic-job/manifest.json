@@ -1,7 +1,7 @@
 {
   "format": "canisend.workflow-pack/v1",
   "id": "org.canisend.academic-job",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "schema_version": "1.0.0",
   "publisher": {
     "id": "org.canisend",
@@ -220,9 +220,9 @@
     {"id": "evidence-match-prompt", "kind": "prompt", "path": "prompts/evidence-match.md", "version": "2.0.0", "size_bytes": 1071, "sha256": "9fff43e5eb1dd3ed56ac34d243d3964d864ebfd7bb9d2e31806b24904f2c1480"},
     {"id": "document-draft-prompt", "kind": "prompt", "path": "prompts/document-draft.md", "version": "2.0.0", "size_bytes": 2020, "sha256": "fa63f2e28ec8959b1359d2682d665807c1bce47eb49fe2b78fcde04e47c4121d"},
     {"id": "document-review-prompt", "kind": "prompt", "path": "prompts/document-review.md", "version": "2.0.0", "size_bytes": 1783, "sha256": "8342ee4e3445237cc84687d0ca441979d640464a1d9b175504e525319b6e75e7"},
-    {"id": "modernpro-coverletter", "kind": "template", "path": "templates/modernpro-coverletter.typ", "version": "1.0.3", "size_bytes": 29439, "sha256": "180e64a98730a2eb917de01f31da7d7e451de4d1a0472b3e8253d28b4fec8e9e"},
-    {"id": "modernpro-cv", "kind": "template", "path": "templates/modernpro-cv.typ", "version": "2.1.2", "size_bytes": 32293, "sha256": "9b746f046a5d3037d6ca55e5328b2d418cc6b8a091b2d4536b168c23e24a59f4"}
+    {"id": "modernpro-coverletter", "kind": "template", "path": "templates/modernpro-coverletter.typ", "version": "1.1.0", "size_bytes": 31193, "sha256": "40ec8c4e609b345ed7b90dd22644ede6eb899481cb9b1c699ba0492a673c37df"},
+    {"id": "modernpro-cv", "kind": "template", "path": "templates/modernpro-cv.typ", "version": "2.2.0", "size_bytes": 39323, "sha256": "531b93ac0e85d6a5b1a663c0c0d192170681ff3eade26f5d21a4f0b8486ebc79"}
   ],
   "migrations": [],
-  "content_digest": "ef6a94be3d971ed0b44666863c28be0167fc4c058c7deef254ba7afae0f69bca"
+  "content_digest": "24ebb940c58c39b0653edd3d5cd22ee7499e00d34fa953029ec0e3201850db6e"
 }

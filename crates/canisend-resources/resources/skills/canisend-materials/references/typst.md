@@ -1,15 +1,15 @@
 <!-- canisend:typst-preview:start -->
 ## Typst Preview templates
 
-For user-owned standalone Typst files, import these exact published packages. No template
-repository checkout or copied package implementation is needed. Keep the full version in every
-import; change it only during a reviewed upgrade, then compile and inspect the affected PDFs.
+For user-owned standalone Typst files, import these exact packages. No template repository
+checkout or copied package implementation is needed. Keep the full version in every import;
+change it only during a reviewed upgrade, then compile and inspect the affected PDFs.
 
-| Material | Package import | Entry point |
-| --- | --- | --- |
-| CV or industry résumé | `@preview/modernpro-cv:2.1.2` | `cv` |
-| Cover letter | `@preview/modernpro-coverletter:1.0.3` | `coverletter` |
-| Research or teaching statement | `@preview/modernpro-coverletter:1.0.3` | `statement` |
+| Material | Package import | Local fallback | Entry point |
+| --- | --- | --- | --- |
+| CV or industry résumé | `@preview/modernpro-cv:2.2.0` | `@local/modernpro-cv:2.2.0` | `cv` |
+| Cover letter | `@preview/modernpro-coverletter:1.1.0` | `@local/modernpro-coverletter:1.1.0` | `coverletter` |
+| Research or teaching statement | `@preview/modernpro-coverletter:1.1.0` | `@local/modernpro-coverletter:1.1.0` | `statement` |
 
 Define the same reviewed `profile` values inline in each document. These fictional values are
 syntax examples, not applicant facts; replace them with user-reviewed information:
@@ -25,7 +25,7 @@ Use one of the following snippets in each file, after its profile definition. Fo
 one column with a clear PDF reading order:
 
 ```typst
-#import "@preview/modernpro-cv:2.1.2": cv, section, entry
+#import "@preview/modernpro-cv:2.2.0": cv, section, entry
 #show: cv.with(profile: profile, theme: (font: "Libertinus Serif"), options: (last-updated: false))
 #section("Experience")
 #entry(
@@ -37,7 +37,7 @@ one column with a clear PDF reading order:
 For a cover letter, supply reviewed recipient values and write short paragraphs:
 
 ```typst
-#import "@preview/modernpro-coverletter:1.0.3": coverletter
+#import "@preview/modernpro-coverletter:1.1.0": coverletter
 #show: coverletter.with(
   profile: profile,
   recipient: (organization: [Example Organization], greeting: [Dear Hiring Team,]),
@@ -49,7 +49,7 @@ Replace with reviewed letter text.
 Use the same package for each statement; set its title and headings to the actual requirements:
 
 ```typst
-#import "@preview/modernpro-coverletter:1.0.3": statement
+#import "@preview/modernpro-coverletter:1.1.0": statement
 #show: statement.with(profile: profile, title: [Research Statement], theme: (font: "Libertinus Serif"))
 = Research agenda
 Replace with reviewed statement text.
@@ -57,7 +57,14 @@ Replace with reviewed statement text.
 
 Compile a user-owned file with `typst compile cv.typ cv.pdf` (or the corresponding letter or
 statement paths) in the external Typst CLI. Its first import of a version requires a package
-download; cached packages work offline. Ensure the selected font is available to that compiler.
+download; cached packages work offline. If Typst cannot obtain that exact `@preview` version,
+because it is not yet published on Typst Universe or the computer is offline without a cached
+copy, use the local fallback: change only `@preview` to `@local`, keeping the package name and
+version. Typst reads it from `{data-dir}/typst/packages/local/<name>/<version>/`, where
+`{data-dir}` is `~/Library/Application Support` on macOS, `$XDG_DATA_HOME` or `~/.local/share`
+on Linux and `%APPDATA%` on Windows. If neither import resolves, stop and report the compiler
+error; never substitute another version or copy a template file. Ensure the selected font is
+available to that compiler.
 Escape Typst syntax in user text, including `\@` in content blocks; omit optional icons and
 photos unless requested. Inspect contacts, page breaks and extracted PDF text before delivery.
 

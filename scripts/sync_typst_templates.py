@@ -47,15 +47,15 @@ def preview_guidance(pins):
     letter = pins["modernpro-coverletter"]["version"]
     return f'''## Typst Preview templates
 
-For user-owned standalone Typst files, import these exact published packages. No template
-repository checkout or copied package implementation is needed. Keep the full version in every
-import; change it only during a reviewed upgrade, then compile and inspect the affected PDFs.
+For user-owned standalone Typst files, import these exact packages. No template repository
+checkout or copied package implementation is needed. Keep the full version in every import;
+change it only during a reviewed upgrade, then compile and inspect the affected PDFs.
 
-| Material | Package import | Entry point |
-| --- | --- | --- |
-| CV or industry résumé | `@preview/modernpro-cv:{cv}` | `cv` |
-| Cover letter | `@preview/modernpro-coverletter:{letter}` | `coverletter` |
-| Research or teaching statement | `@preview/modernpro-coverletter:{letter}` | `statement` |
+| Material | Package import | Local fallback | Entry point |
+| --- | --- | --- | --- |
+| CV or industry résumé | `@preview/modernpro-cv:{cv}` | `@local/modernpro-cv:{cv}` | `cv` |
+| Cover letter | `@preview/modernpro-coverletter:{letter}` | `@local/modernpro-coverletter:{letter}` | `coverletter` |
+| Research or teaching statement | `@preview/modernpro-coverletter:{letter}` | `@local/modernpro-coverletter:{letter}` | `statement` |
 
 Define the same reviewed `profile` values inline in each document. These fictional values are
 syntax examples, not applicant facts; replace them with user-reviewed information:
@@ -103,7 +103,14 @@ Replace with reviewed statement text.
 
 Compile a user-owned file with `typst compile cv.typ cv.pdf` (or the corresponding letter or
 statement paths) in the external Typst CLI. Its first import of a version requires a package
-download; cached packages work offline. Ensure the selected font is available to that compiler.
+download; cached packages work offline. If Typst cannot obtain that exact `@preview` version,
+because it is not yet published on Typst Universe or the computer is offline without a cached
+copy, use the local fallback: change only `@preview` to `@local`, keeping the package name and
+version. Typst reads it from `{{data-dir}}/typst/packages/local/<name>/<version>/`, where
+`{{data-dir}}` is `~/Library/Application Support` on macOS, `$XDG_DATA_HOME` or `~/.local/share`
+on Linux and `%APPDATA%` on Windows. If neither import resolves, stop and report the compiler
+error; never substitute another version or copy a template file. Ensure the selected font is
+available to that compiler.
 Escape Typst syntax in user text, including `\\@` in content blocks; omit optional icons and
 photos unless requested. Inspect contacts, page breaks and extracted PDF text before delivery.
 
@@ -165,8 +172,9 @@ def guidance_files(pins, declarations):
     files[ROOT / "AGENTS.md"] = replace_guidance(ROOT / "AGENTS.md", f'''## Typst templates
 
 Standalone authoring imports `@preview/modernpro-cv:{cv}` for CVs and
-`@preview/modernpro-coverletter:{letter}` for cover letters and statements. See the
-[template guide](docs/guides/typst-templates.md) for APIs and upgrade instructions.
+`@preview/modernpro-coverletter:{letter}` for cover letters and statements. When Typst cannot
+obtain that exact version, use the same-named `@local` package and version instead. See the
+[template guide](docs/guides/typst-templates.md) for APIs, the local fallback and upgrade instructions.
 Keep these pins aligned with `release/modernpro-sources.json` and the embedded template contract.
 `scripts/sync_typst_templates.py` updates this section, shipped Host guides and Materials Skills
 alongside template changes. Use `--guidance-only --check` to check guidance without source checkouts.

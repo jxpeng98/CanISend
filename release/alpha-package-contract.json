@@ -20,14 +20,14 @@
     "resource_manifest": {
       "entry_count": 94,
       "path": "crates/canisend-resources/resources/manifest.json",
-      "sha256": "9fe9e3f49a4c13746f3b431f5c92899308448f2604deac9d45e84a6b573032a7"
+      "sha256": "5e3da461ee75f5e1d9a3972f8c3e82e7bb61f51c2b641286e7703d4d214f2a47"
     },
     "workflow_pack_format": "canisend.workflow-pack/v1",
     "workflow_packs": [
       {
-        "content_digest": "ef6a94be3d971ed0b44666863c28be0167fc4c058c7deef254ba7afae0f69bca",
+        "content_digest": "24ebb940c58c39b0653edd3d5cd22ee7499e00d34fa953029ec0e3201850db6e",
         "id": "org.canisend.academic-job",
-        "version": "1.0.3"
+        "version": "1.0.4"
       },
       {
         "content_digest": "ffe269ae905b7fac851d82719f989876c7d310216b12922be6a5dd1aff67b321",
