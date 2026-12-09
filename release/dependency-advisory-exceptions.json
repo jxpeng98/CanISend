@@ -3,7 +3,7 @@
   "third_party_lock": {
     "packages": 760,
     "schema": "canisend.third-party-lock-fingerprint/v1",
-    "sha256": "d03907856d8994f289b6a782a7be57a64edbe12a658271041a183d47bc07a450"
+    "sha256": "e6bd6def25865be2961a1f79ca4eb425552205836e3cc4ca9caebb9416ab0185"
   },
   "exceptions": [
     {
