@@ -1,6 +1,6 @@
 # Known limitations
 
-It applies to the `1.0.0-beta.14` development line.
+It applies to the `1.0.0-beta.15` development line.
 It is not publication evidence; the exact downloaded release notes and manifest remain the
 installed-binary authority.
 
@@ -9,7 +9,7 @@ installed-binary authority.
 - `v1.0.0-beta.1` is the latest publicly qualified checkpoint. It was built once from
   `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and qualified against
   candidate run `33281162734`.
-- `1.0.0-beta.10` is independently verified on npm `next`, Cargo, and PyPI. These testing
+- `1.0.0-beta.14` is the latest published version on npm `next`, Cargo, and PyPI. These testing
   channels do not qualify a complete native checkpoint. See [release status](../../RELEASE.md).
 - `v1.0.0-alpha.9`, `v1.0.0-alpha.8`, `v1.0.0-alpha.7`, and earlier tags remain immutable
   historical checkpoints. CLI development is active; GUI work and full native qualification
@@ -54,6 +54,11 @@ installed-binary authority.
 - Validators check declared provenance and current revisions. The user and Host still review
   whether each quote supports its wording and whether the package addresses the opportunity.
 - Scanned or image-only PDFs require a separate trusted OCR tool and user review.
+- Managed PDFs include a regular-weight fallback for common Chinese characters.
+  Some scripts and rare characters are still unsupported. If rendering reports a
+  missing glyph, inspect that page in the source and preserve the verified spelling.
+  Never silently substitute a different name. Standalone documents use the fonts
+  available to their external compiler.
 - User-authored Typst, external Typst packages/files, unrestricted system fonts, browser
   automation, and portal automation are outside the current scope.
 - CanISend does not provide model credentials or a hosted provider. Codex, Claude Code, and other

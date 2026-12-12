@@ -66,8 +66,13 @@ Deliverable revisions. The bound Pack's per-kind validators then execute:
   state obtained from the authorized review commit. Content revision clears approval.
 
 Unknown capabilities or unsupported parameters fail closed. Placeholder-free accepts
-one optional `required_evidence_fields` array of bounded field keys. Academic Pack
-1.0.3 uses it for `candidate-name` and `email`, both with EvidenceBound values.
+one optional `required_evidence_fields` array of bounded field keys. Read this list
+from the Application's exact bound Pack. For example, when the academic Pack lists
+`candidate-name` and `email`, both fields must have EvidenceBound values.
+The academic adapters also accept legacy `applicant-name` and `name` keys.
+If several of these name fields are present, their text must match exactly.
+Different values block approval and export, even for an already approved revision.
+Keep the supported name in the required field, remove conflicting aliases and review again.
 Domain field names belong to the Pack/template, not to kernel branching.
 
 Machine validation proves declared provenance integrity and state, not natural-language
@@ -82,6 +87,10 @@ Pack template using escaped Typst strings. It has no additional file/network/pac
 authority. Managed editable content uses `.json`; PDFs and render manifests retain
 their existing revision/hash bindings. Export rechecks readiness after rendering and
 before publishing files, including Evidence changes during rendering.
+The embedded Han fallback and its license are pinned in the
+[template contract](../../release/typst-template-contract.json). After font fallback the renderer
+checks shaped text, including nested frames. A missing glyph blocks PDF creation and reports
+the one-based page number without including document text.
 
 Historical `text/plain` and `text/markdown` remain readable and revisable. Markdown is
 literal. A Pack declaring readiness validators requires explicit structured revision

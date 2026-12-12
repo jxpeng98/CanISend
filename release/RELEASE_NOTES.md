@@ -1,27 +1,31 @@
-# CanISend 1.0.0-beta.14
+# CanISend 1.0.0-beta.15
 
-The CLI and its bundled Skills are available on npm `next`, Cargo and PyPI.
-The [release record](../RELEASE.md#beta14-registry-publication) lists the verified artifacts,
-public checksums and installation results.
-
-- Built-in templates move to ModernPro CV 2.2.0 and ModernPro cover letter 1.1.0. New
-  academic Applications use Pack 1.0.4; existing Applications keep their original Pack and
-  templates.
-- The Materials Skill's Typst reference 4.0.3 pins the same versions for standalone drafts.
-  Both are published on Typst Universe. If Typst cannot obtain the exact `@preview` package,
-  the guidance switches only the namespace to `@local` and never substitutes another version.
-- serde_json 1.0.157 fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659.
-
-After upgrading, run `canisend -w PATH ws upgrade` to refresh installed project Skills.
-Run `canisend -w PATH host setup --host HOST --guided` with your chosen Host and review its
-plan. Run `canisend -w PATH ws check`, then reconnect your Host. Workspace upgrade restores
-missing managed files and preserves local edits. Built-in templates update with the CLI.
+This local CLI candidate is unpublished. The [registry record](../RELEASE.md#beta14-registry-publication)
+identifies the packages currently available on npm `next`, Cargo and PyPI.
 
 ## Highlights
 
-This testing release focuses on the standalone Rust CLI and versioned Agent integration.
-The native executable does not require Python, Node.js, an external SQLite library or a Typst command;
-the npm launcher requires Node.js. Desktop CI and full native qualification remain paused.
+- **Resume an existing Application.** Approvals and exports use the original Pack ID,
+  version and digest after an upgrade. New academic Applications still use Pack 1.0.4.
+- **Resolve conflicting names.** Approval and export stop if `candidate-name`, `name` and
+  `applicant-name` disagree in an academic document. Check the evidence, keep the confirmed
+  `candidate-name` and remove conflicting aliases. Review the revised draft before exporting.
+- **Check the rendered text.** Managed PDFs use CanISend Han for common Simplified Chinese
+  characters offline. If no embedded font can display a character, rendering stops and
+  reports the page. Review the spelling with the applicant before making any change.
+- **Keep long CV lists complete.** In standalone files using ModernPro CV 2.2.0, add the
+  [pagination helper](../docs/guides/typst-templates.md) and change long `#entry(` calls
+  to `#flowing-entry(`. Check the number and order of items in the PDF. An upgrade leaves
+  user-authored files unchanged.
+- **Check standalone Typst packages.** Run `typst --version` first. ModernPro CV 2.2.0 and
+  cover letter 1.1.0 require Typst 0.15.0 or later. For an unavailable `@preview` package,
+  verify the exact `@local` version and entry file digest before compiling a temporary copy.
+  Template synchronization also checks source files against their Git commit.
+- **Use the bound Pack's field rules.** The Materials Skill now reads
+  `required_evidence_fields` from that Pack, including `candidate-name` and `email` where required.
+
+The native executable does not require Python, Node.js, an external SQLite library or a Typst
+command. The npm launcher requires Node.js. Full native qualification remains paused.
 
 The clean `canisend.workspace/v4` authority is a neutral container. Academic and generic
 Applications coexist in one Workspace, and each Application owns its exact Pack ID, version,
@@ -53,13 +57,13 @@ It also never logs in or uploads on the user behalf.
 - It does not migrate Python-era Workspaces or preserve the `0.6.x` Python command tree.
 - Rust-native schema migrations are append-only. A binary rejects unsupported or future authority
   before mutation.
-- The npm release and PyPI wheels support Apple Silicon macOS and Linux GNU x86_64/arm64.
+- The currently published npm package and PyPI wheels support Apple Silicon macOS and Linux GNU x86_64/arm64.
   Linux arm64 remains registry-testing-only. The paused full release policy declares five CLI
   archive targets and an Apple Silicon desktop; those artifacts require separate qualification.
 
 ## Install and verify
 
-For this npm testing release, follow the [CLI installation guide](../docs/guides/installation.md).
+For the published packages, follow the [CLI installation guide](../docs/guides/installation.md).
 The archive and desktop verification requirements below apply when a full native release resumes.
 
 Download the archive for one supported target together with `SHA256SUMS`, the release manifest, notices, and
@@ -90,9 +94,14 @@ application data.
 
 ## Upgrade and rollback
 
-Check and back up every important workspace before replacing a binary. Retain the previous verified archive and its
-notices. If the new binary opens a workspace, do not roll back by merely reinstalling the old executable: restore the
-pre-upgrade backup into a new directory and check it with the old binary. There is no in-place database downgrade.
+Check and back up every important workspace before replacing a binary. Retain the previous
+verified archive and its notices. After installing the new executable, run
+`canisend -w PATH ws upgrade` to refresh installed project Skills. For global Skills, use
+`canisend -w PATH host setup --host HOST --scope global`. Resolve any local edits before
+retrying. Run `canisend -w PATH ws check`, then reconnect your Host.
+
+If the new binary has opened a workspace and you need to roll back, restore the pre-upgrade
+backup into a new directory and check it with the old binary. There is no in-place database downgrade.
 Follow the complete
 [upgrade, rollback, and uninstall guide](https://github.com/jxpeng98/CanISend/blob/main/docs/guides/upgrade-and-rollback.md).
 
@@ -104,9 +113,12 @@ requests require explicit consent; portal login, upload, and submission are outs
 
 ## Known limitations
 
-Read `KNOWN_LIMITATIONS.md` in the release assets before using real data. Text-based PDFs are supported; scanned or
-image-only PDFs require external OCR and user review. User-authored Typst, external Typst packages/files, system or
-user fonts, OCR, GUI automation, portal automation, and Linux arm64 archives are outside the 1.0 release scope.
+Read `KNOWN_LIMITATIONS.md` before using real data. Text-based PDFs are supported. Scanned
+or image-only PDFs require external OCR and user review. The managed renderer uses only
+embedded fonts and templates. CanISend Han covers common Simplified Chinese text, with
+limited coverage of rare characters. Standalone Typst files use the external compiler and
+its fonts. They do not carry CanISend review or export approval. GUI automation, portal
+automation and Linux arm64 archives remain outside the 1.0 release scope.
 
 ## Feedback and support
 

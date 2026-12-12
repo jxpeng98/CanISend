@@ -113,21 +113,26 @@ Use `--host` with `codex`, `claude`, `antigravity` or `generic` to select a Host
 with the CLI; existing applications retain their bound template version and history.
 See [upgrade and recovery](docs/guides/upgrade-and-rollback.md).
 
-For standalone CV, cover-letter and statement authoring, the updated source Agent guidance
-records pinned Typst `@preview` imports and examples. See the
-[template guide](docs/guides/typst-templates.md); project Skills receive those instructions
-through `workspace upgrade` with the published Beta.14 CLI.
+For standalone CV, cover-letter and statement templates, check `typst --version`. The current
+ModernPro packages require Typst 0.15.0 or later. Follow the [template guide](docs/guides/typst-templates.md)
+to verify an offline package or split a long CV entry across pages. Upgrading Skills leaves
+your existing Typst drafts untouched. Managed PDFs use the built-in compiler.
 
 ## Current status
 
-The checked-in source version is `1.0.0-beta.14`, with clearer help across all 40 CLI commands,
-shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
-commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
-Beta.14 updates the built-in ModernPro CV and cover letter templates to 2.2.0 and 1.1.0 and
-upgrades serde_json for three security advisories. It is published on Cargo, npm `next`, and
-PyPI (`1.0.0b14`).
+The checked-in source version is `1.0.0-beta.15`, an unpublished local candidate. It lets you
+continue approvals and exports with an application's original Pack after an upgrade. If an
+academic draft has conflicting names, check the evidence, keep the verified `candidate-name`,
+remove conflicting `name` or `applicant-name` fields and review the revised draft.
+Managed PDFs gain offline support for common Simplified Chinese characters. If a character
+cannot be displayed, rendering stops and reports the page. See the [candidate notes](release/RELEASE_NOTES.md).
+
+Beta.14 remains the published testing version on Cargo, npm `next` and PyPI (`1.0.0b14`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
-It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
+The CLI supports shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through
+pipes. See the [command reference](docs/guides/cli-reference.md).
+
+The optional **Auto approval** checkbox on routine confirmation forms lets you authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process
 and associate its evidence without repeated prompts. New private sources and exports still ask;
 reconnecting returns to individual prompts. See [approval modes](docs/guides/agent-integration.md#connect-the-mcp-adapter).

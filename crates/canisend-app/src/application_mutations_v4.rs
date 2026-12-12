@@ -20,10 +20,9 @@ use sha2::{Digest, Sha256};
 use crate::{
     ActionReceipt, Application, ApplicationError, ApprovalBinding, ApprovalBroker,
     ApprovalBrokerError, ApprovalDisposition, ApprovalKind, ApprovalScope, ApprovalSourceVersion,
-    PrivateExportConsent, PrivateReadConsent,
-    application::open_workspace_v4,
-    application_flow_v3::{ApplicationFlowExportRequestV3, requested_built_in_pack},
-    approval_disposition_for_application_error,
+    PrivateExportConsent, PrivateReadConsent, application::open_workspace_v4,
+    application_flow_v3::ApplicationFlowExportRequestV3,
+    approval_disposition_for_application_error, workflow_pack::resolve_exact_pack,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1662,13 +1661,14 @@ fn mutation_scope(
             "Application mutation context does not match the selected Application".to_owned(),
         ));
     }
-    let scope = ApprovalScope::for_workspace_pack(root, &context.pack.id)?;
-    if scope.pack != context.pack {
-        return Err(ApplicationError::ResourceIntegrity(
-            "Application Pack binding differs from the verified approval scope".to_owned(),
-        ));
-    }
-    Ok(scope)
+    // Intake selects a Pack by ID. Existing approvals must retain the verified snapshot binding.
+    let workspace = Application::workspace_status_v4(root)?.data;
+    resolve_exact_pack(&context.pack)?;
+    Ok(ApprovalScope {
+        workspace: workspace.path,
+        workspace_id: workspace.status.workspace_id,
+        pack: context.pack.clone(),
+    })
 }
 
 fn exact_pack(
@@ -1676,18 +1676,7 @@ fn exact_pack(
     application_id: &ApplicationId,
 ) -> Result<canisend_core::VerifiedWorkflowPackBundle, ApplicationError> {
     let stored = Application::application_model_v4(root, application_id.as_str())?.data;
-    let pack = requested_built_in_pack(&stored.snapshot.pack.id)?;
-    let binding = canisend_contracts::ApplicationPackBindingV3 {
-        id: pack.manifest().id.clone(),
-        version: pack.manifest().version.clone(),
-        content_digest: pack.manifest().content_digest.clone(),
-    };
-    if binding != stored.snapshot.pack {
-        return Err(ApplicationError::ResourceIntegrity(
-            "Application Pack binding differs from the verified embedded Pack".to_owned(),
-        ));
-    }
-    Ok(pack)
+    resolve_exact_pack(&stored.snapshot.pack).cloned()
 }
 
 fn resource_context(stored: &StoredApplicationModelV3) -> crate::ApplicationResourceContextV4 {
@@ -3224,6 +3213,20 @@ mod tests {
                 .is_err()
         );
 
+        fs::remove_dir_all(root).expect("remove fixture");
+    }
+
+    #[test]
+    fn template_upgrade_rejects_a_substituted_digest_before_approval() {
+        let root = root();
+        Application::initialize_workspace_v4(&root).expect("Workspace v4");
+        let stored = create_application(&root, "Exact approval scope");
+        let mut context = resource_context(&stored);
+        context.pack.content_digest = Sha256Digest::try_new("0".repeat(64)).unwrap();
+        assert!(matches!(
+            mutation_scope(&root, &stored.snapshot.application.id, &context),
+            Err(ApplicationError::ResourceIntegrity(_))
+        ));
         fs::remove_dir_all(root).expect("remove fixture");
     }
 

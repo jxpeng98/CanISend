@@ -58,6 +58,15 @@ through its dependencies, including for feed timestamps. The managed renderer li
 unsafe-libyaml through Typst and Hayagriva and accepts structured document data. The
 machine record lists the upstream trackers and removal conditions for both entries.
 
+On 2026-12-12, `cargo tree --locked --offline` confirmed that the Beta.15 workspace and fuzz
+graphs both resolve `serde_json 1.0.157`. The workspace now requires at least that patch.
+`canisend-io` uses the already locked `typst-layout` and `typst-library` 0.15.1 directly to check
+rendered glyphs. The 760-package third-party fingerprint is unchanged. With the existing 25
+exceptions, cargo-deny 0.19.7 passed all four checks against RustSec revision
+`9af89d8dc6de67777f9d58b78106c8add835ea2b`. Warnings covered 50 duplicate-version groups,
+10 unmatched advisory exceptions, two unused license allowances and the yanked
+`pin-project-lite 0.2.17` inherited from Beta.14. This check did not renew any exception.
+
 The next exception review is due 2026-12-15, with hard expiry on 2026-12-16.
 The machine record binds each entry to the current dependency graph.
 

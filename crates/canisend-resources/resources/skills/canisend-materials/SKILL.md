@@ -90,9 +90,13 @@ work, team contributions and future intentions. Do not strengthen a claim beyond
   `requirement-bound` (confirmed Requirement ID/revision citations), `intent`, or `non-factual`.
   Intent and non-factual text have empty citation arrays. Never relabel a factual assertion
   to avoid a missing citation. Use the actual discovered references, not invented values.
-  Academic Pack 1.0.3 requires evidence-bound `candidate-name` and `email` fields. Include
-  reviewed contact/recipient fields supported by the bound template. Do not infer identity
-  from a title or import unrelated Profile fields automatically.
+  Read `required_evidence_fields` from the bound Pack's `placeholder-free` validator.
+  Include each listed key as an `evidence-bound` field, for example `candidate-name` and
+  `email` when required by the academic Pack. Use one supported name. Conflicting
+  `candidate-name`, `applicant-name` and `name` values block approval and export.
+  Include reviewed contact and recipient fields
+  supported by the bound template. Do not infer identity from a title or import unrelated
+  Profile fields automatically.
 - Legacy `text/plain` and `text/markdown` remain readable/editable drafts; Markdown is literal.
   Packs with readiness validators require structured revision before approval/export.
   An unresolved field or `[TODO`, `[TBD`, `[PLACEHOLDER` marker blocks final readiness.

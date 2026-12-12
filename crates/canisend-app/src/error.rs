@@ -216,6 +216,18 @@ fn classify_input(error: &IoAdapterError) -> Classification {
 
 fn classify_render(error: &EmbeddedRenderError) -> Classification {
     let code = match error {
+        EmbeddedRenderError::MissingGlyph { page } => {
+            return (
+                "render-failed",
+                ErrorCode::InputInvalid,
+                false,
+                Some(serde_json::json!({ "page": page })),
+                Some(NextAction {
+                    action: format!("review the text on page {page}"),
+                    description: "Use a CanISend version with the required fonts or review and approve a supported alternative spelling before exporting again".to_owned(),
+                }),
+            );
+        }
         EmbeddedRenderError::EncryptedPdf => ErrorCode::PdfEncrypted,
         EmbeddedRenderError::InvalidPdf | EmbeddedRenderError::PageCountInvalid => {
             ErrorCode::PdfMalformed
@@ -425,6 +437,21 @@ mod tests {
     use canisend_store::StoreError;
 
     use super::ApplicationError;
+
+    #[test]
+    fn unsupported_glyphs_report_the_affected_page_and_remediation() {
+        let error = RenderError::MissingGlyph { page: 2 };
+        for failure in [
+            ApplicationError::from(error.clone()).classify(),
+            ApplicationError::from(StoreError::EmbeddedRender(error)).classify(),
+        ] {
+            assert_eq!(failure.code, ErrorCode::InputInvalid);
+            assert_eq!(failure.status, "render-failed");
+            assert!(!failure.retryable);
+            assert_eq!(failure.details, Some(serde_json::json!({ "page": 2 })));
+            assert!(failure.remediation.is_some());
+        }
+    }
 
     #[test]
     fn application_failures_use_stable_adapter_neutral_classes() {
