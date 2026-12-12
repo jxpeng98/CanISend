@@ -1241,6 +1241,19 @@
         "xtask/src/main.rs"
       ],
       "reason": "Resolve the Beta.14 review blockers for archived Pack approvals, academic identity, offline PDF coverage and standalone Typst guidance. Include the exact Beta.15 CLI version, resource pins, license and upgrade checks."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "abf13f91a4f4fc56e4e8d03de4ecf295d2b39813",
+      "paths": [
+        ".github/workflows/dependency-assurance.yml",
+        "Cargo.lock",
+        "deny.toml",
+        "fuzz/Cargo.lock",
+        "release/dependency-advisory-exceptions.json",
+        "xtask/src/main.rs"
+      ],
+      "reason": "Replace the yanked dependency for Beta.15, remove withdrawn advisory exceptions and cover Linux ARM64 in dependency assurance."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
