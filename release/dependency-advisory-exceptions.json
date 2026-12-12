@@ -3,7 +3,7 @@
   "third_party_lock": {
     "packages": 760,
     "schema": "canisend.third-party-lock-fingerprint/v1",
-    "sha256": "e6bd6def25865be2961a1f79ca4eb425552205836e3cc4ca9caebb9416ab0185"
+    "sha256": "40940311fe5b70f132f15a93944ef06d0c6dafae21affb6c56073baaa8c8370a"
   },
   "exceptions": [
     {
@@ -27,116 +27,6 @@
       "expires_on": "2026-12-16",
       "removal_condition": "Remove when Tauri drops the GTK3 path; invalidate immediately if Linux GUI enters the public matrix.",
       "upstream_tracking": "https://gitlab.com/CreepySkeleton/proc-macro-error/-/issues/20"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0411",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gdkwayland-sys is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0412",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gdk is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0413",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained atk is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0414",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gdkx11-sys is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0415",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gtk is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0416",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained atk-sys is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0417",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gdkx11 is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0418",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gdk-sys is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0419",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gtk3-macros is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
-    },
-    {
-      "advisory_id": "RUSTSEC-2024-0420",
-      "kind": "unmaintained",
-      "owner": "CanISend maintainer",
-      "reachability": "unmaintained gtk-sys is reachable solely through Tauri's non-published GTK3 Linux GUI backend; Linux artifacts contain only the CLI",
-      "reviewed_on": "2026-12-01",
-      "review_by": "2026-12-15",
-      "expires_on": "2026-12-16",
-      "removal_condition": "Remove when Tauri drops GTK3; invalidate immediately if a Linux GUI artifact becomes public.",
-      "upstream_tracking": "https://github.com/gtk-rs/gtk3-rs/commit/508a69b63a3c5bf73790e0e59101a955847f30d6"
     },
     {
       "advisory_id": "RUSTSEC-2024-0436",
