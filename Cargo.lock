@@ -526,7 +526,7 @@ dependencies = [
 
 [[package]]
 name = "canisend"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-app",
  "canisend-contracts",
@@ -540,7 +540,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-app"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-contracts",
  "canisend-core",
@@ -560,7 +560,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-contracts"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "jsonschema",
  "schemars 1.2.1",
@@ -573,7 +573,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-core"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-contracts",
  "hex",
@@ -586,7 +586,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-gui"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend",
  "canisend-app",
@@ -605,7 +605,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-io"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-contracts",
  "canisend-core",
@@ -624,13 +624,15 @@ dependencies = [
  "time",
  "typst-as-lib",
  "typst-assets",
+ "typst-layout",
+ "typst-library",
  "typst-pdf",
  "url",
 ]
 
 [[package]]
 name = "canisend-mcp"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-app",
  "canisend-contracts",
@@ -646,7 +648,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-resources"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-contracts",
  "hex",
@@ -658,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "canisend-store"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend-contracts",
  "canisend-core",
@@ -4212,9 +4214,9 @@ checksum = "5be167a7af36ee22fe3115051bc51f6e6c7054c9348e28deb4f49bd6f705a315"
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkg-config"
@@ -8155,7 +8157,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "1.0.0-beta.14"
+version = "1.0.0-beta.15"
 dependencies = [
  "canisend",
  "canisend-contracts",

@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Usage: smoke_agent_v4_mcp.sh OLD_CLI NEW_FIXTURE_DIRECTORY [UPGRADED_CLI]
+# With the third argument, also re-export both approved Applications from the restored copy.
 binary="${1:-target/release/canisend}"
 smoke_root="${2:-${TMPDIR:-/tmp}/canisend-agent-v4-mcp-smoke}"
 script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 source "$script_dir/lib/native_paths.sh"
 binary="$(canisend_absolute_path "$binary")"
 smoke_root="$(canisend_absolute_path "$smoke_root")"
+upgrade_binary=""
+if [[ $# -ge 3 ]]; then
+  upgrade_binary="$(canisend_absolute_path "$3")"
+  if [[ ! -x "$upgrade_binary" || ! -f "$upgrade_binary" ]]; then
+    echo "Agent v4 MCP smoke: upgrade binary is not executable: $upgrade_binary" >&2
+    exit 1
+  fi
+fi
 registered_binary="$binary"
 if command -v cygpath >/dev/null 2>&1; then
   registered_binary="$(cygpath -w "$binary")"
@@ -52,9 +62,11 @@ MCP_RESPONSE=""
 MCP_NEXT_ID=100
 mcp_request() {
   local request="$1"
+  mcp_confirmed=false
   printf '%s\n' "$request" >&3
   while IFS= read -r MCP_RESPONSE <&4; do
     if jq -e '.method == "elicitation/create"' <<< "$MCP_RESPONSE" >/dev/null; then
+      mcp_confirmed=true
       # Synthetic fixture peer only: this does not qualify a real Host or human confirmation.
       jq -c '{jsonrpc: "2.0", id: .id, result: {
         action: "accept", content: {confirm: true}
@@ -64,8 +76,8 @@ mcp_request() {
     return
   done
   echo "Agent v4 MCP smoke: server closed before a dynamic response" >&2
-  if [[ -f "$smoke_root/dynamic-mcp.stderr" ]]; then
-    sed -n '1,120p' "$smoke_root/dynamic-mcp.stderr" >&2
+  if [[ -f "$mcp_stderr" ]]; then
+    sed -n '1,120p' "$mcp_stderr" >&2
   fi
   exit 1
 }
@@ -590,48 +602,65 @@ if ! jq -s -e '
   exit 1
 fi
 
-if command -v cygpath >/dev/null 2>&1; then
-  coproc MCP_SERVER {
-    "$binary" --workspace "$workspace" mcp serve \
-      2> "$smoke_root/dynamic-mcp.stderr"
-  }
-  mcp_pid="$MCP_SERVER_PID"
-  exec 3>&${MCP_SERVER[1]}-
-  exec 4<&${MCP_SERVER[0]}-
-else
-  request_fifo="$smoke_root/dynamic-mcp.requests"
-  response_fifo="$smoke_root/dynamic-mcp.responses"
-  mkfifo "$request_fifo" "$response_fifo"
-  "$binary" --workspace "$workspace" mcp serve \
-    < "$request_fifo" \
-    > "$response_fifo" \
-    2> "$smoke_root/dynamic-mcp.stderr" &
-  mcp_pid="$!"
-  exec 3> "$request_fifo"
-  exec 4< "$response_fifo"
-fi
-mcp_fds_open=true
+start_mcp_session() {
+  local server="$1" root="$2" session_dir="$3"
+  local request_fifo response_fifo
+  mcp_stderr="$session_dir/dynamic-mcp.stderr"
+  if command -v cygpath >/dev/null 2>&1; then
+    # The simple command form also parses on macOS Bash 3, which uses FIFOs below.
+    coproc "$server" --workspace "$root" mcp serve 2> "$mcp_stderr"
+    mcp_pid="$COPROC_PID"
+    exec 3>&${COPROC[1]}-
+    exec 4<&${COPROC[0]}-
+  else
+    request_fifo="$session_dir/dynamic-mcp.requests"
+    response_fifo="$session_dir/dynamic-mcp.responses"
+    mkfifo "$request_fifo" "$response_fifo"
+    "$server" --workspace "$root" mcp serve \
+      < "$request_fifo" \
+      > "$response_fifo" \
+      2> "$mcp_stderr" &
+    mcp_pid="$!"
+    exec 3> "$request_fifo"
+    exec 4< "$response_fifo"
+  fi
+  mcp_fds_open=true
 
-mcp_request "$(
-  jq -nc '{
-    jsonrpc: "2.0",
-    id: 100,
-    method: "initialize",
-    params: {
-      protocolVersion: "2025-11-25",
-      capabilities: {elicitation: {form: {}}},
-      clientInfo: {name: "canisend-packaged-lifecycle", version: "1.0"}
-    }
-  }'
-)"
-if ! jq -e '.result.protocolVersion == "2025-11-25"' \
-  <<< "$MCP_RESPONSE" >/dev/null; then
-  echo "Agent v4 MCP smoke: dynamic lifecycle initialization failed" >&2
-  jq -c . <<< "$MCP_RESPONSE" >&2 || true
-  exit 1
-fi
-printf '%s\n' \
-  '{"jsonrpc":"2.0","method":"notifications/initialized"}' >&3
+  mcp_request "$(
+    jq -nc '{
+      jsonrpc: "2.0",
+      id: 100,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-11-25",
+        capabilities: {elicitation: {form: {}}},
+        clientInfo: {name: "canisend-packaged-lifecycle", version: "1.0"}
+      }
+    }'
+  )"
+  if ! jq -e '.result.protocolVersion == "2025-11-25"' \
+    <<< "$MCP_RESPONSE" >/dev/null; then
+    echo "Agent v4 MCP smoke: dynamic lifecycle initialization failed" >&2
+    jq -c . <<< "$MCP_RESPONSE" >&2 || true
+    exit 1
+  fi
+  printf '%s\n' \
+    '{"jsonrpc":"2.0","method":"notifications/initialized"}' >&3
+}
+
+finish_mcp_session() {
+  exec 3>&-
+  if ! wait "$mcp_pid"; then
+    echo "Agent v4 MCP smoke: dynamic MCP server failed" >&2
+    sed -n '1,120p' "$mcp_stderr" >&2
+    exit 1
+  fi
+  exec 4<&-
+  mcp_fds_open=false
+  mcp_pid=""
+}
+
+start_mcp_session "$binary" "$workspace" "$smoke_root"
 
 # Create real source-bound Evidence through the public guarded API, not database fixture writes.
 evidence_arguments="$(
@@ -1137,6 +1166,35 @@ qualify_application_lifecycle() {
   mcp_tool_call "canisend_review_disposition_commit" "$arguments"
   assert_mcp_operation "review.disposition.commit"
 
+  qualify_export "$label" "$application_id" "$smoke_root"
+
+  arguments="$(
+    jq -nc --arg application_id "$application_id" '{application_id: $application_id}'
+  )"
+  mcp_tool_call "canisend_application_show" "$arguments"
+  assert_mcp_operation "application.show"
+  if ! jq -e \
+    --arg expected_pack "$expected_pack" \
+    --argjson expected_deliverable_count "$expected_deliverable_count" '
+      .result.structuredContent.data.snapshot.application.revision == 7
+      and .result.structuredContent.data.snapshot.pack.id == $expected_pack
+      and .result.structuredContent.data.snapshot.plan.state == "confirmed"
+      and (.result.structuredContent.data.snapshot.requirements | length) == 2
+      and (.result.structuredContent.data.snapshot.requirements |
+        all(.[]; .confirmation == "confirmed"))
+      and (.result.structuredContent.data.snapshot.deliverables | length) ==
+        $expected_deliverable_count
+    ' <<< "$MCP_RESPONSE" >/dev/null; then
+    echo "Agent v4 MCP smoke: $label final snapshot failed parity assertions" >&2
+    jq -c . <<< "$MCP_RESPONSE" >&2 || true
+    exit 1
+  fi
+  printf '%s\n' "$MCP_RESPONSE" > "$smoke_root/$label-lifecycle-final.json"
+}
+
+qualify_export() {
+  local label="$1" application_id="$2" output="$3" expected="${4:-}"
+  local arguments
   local export_destination="applications/$application_id/exports/$label-smoke"
   arguments="$(
     jq -nc \
@@ -1151,6 +1209,16 @@ qualify_application_lifecycle() {
   )"
   mcp_tool_call "canisend_export_prepare_preview" "$arguments"
   assert_mcp_operation "export.prepare.preview"
+  if [[ -n "$expected" ]]; then
+    if [[ "$mcp_confirmed" != true ]] || ! jq -e --slurpfile old "$expected" '
+      $old[0].result.structuredContent.data as $stored |
+      .result.structuredContent.preview.data.context |
+      .pack == $stored.snapshot.pack and .snapshot_sha256 == $stored.snapshot_sha256
+    ' <<< "$MCP_RESPONSE" >/dev/null; then
+      echo "Agent v4 MCP smoke: $label upgrade preview lacks fresh consent or exact binding" >&2
+      exit 1
+    fi
+  fi
   capture_preview_binding
   arguments="$(
     jq -nc \
@@ -1167,6 +1235,10 @@ qualify_application_lifecycle() {
   )"
   mcp_tool_call "canisend_export_prepare_commit" "$arguments"
   assert_mcp_operation "export.prepare.commit"
+  if [[ -n "$expected" && "$mcp_confirmed" != true ]]; then
+    echo "Agent v4 MCP smoke: $label re-export lacked a fresh confirmation" >&2
+    exit 1
+  fi
   if ! jq -e '
       .result.structuredContent.data.render.submission_performed == false
       and (.result.structuredContent.data.render.documents | length) > 0
@@ -1201,30 +1273,19 @@ qualify_application_lifecycle() {
     echo "Agent v4 MCP smoke: $label export verification is incomplete" >&2
     exit 1
   fi
-  printf '%s\n' "$MCP_RESPONSE" > "$smoke_root/$label-export-final.json"
-
-  arguments="$(
-    jq -nc --arg application_id "$application_id" '{application_id: $application_id}'
-  )"
-  mcp_tool_call "canisend_application_show" "$arguments"
-  assert_mcp_operation "application.show"
-  if ! jq -e \
-    --arg expected_pack "$expected_pack" \
-    --argjson expected_deliverable_count "$expected_deliverable_count" '
-      .result.structuredContent.data.snapshot.application.revision == 7
-      and .result.structuredContent.data.snapshot.pack.id == $expected_pack
-      and .result.structuredContent.data.snapshot.plan.state == "confirmed"
-      and (.result.structuredContent.data.snapshot.requirements | length) == 2
-      and (.result.structuredContent.data.snapshot.requirements |
-        all(.[]; .confirmation == "confirmed"))
-      and (.result.structuredContent.data.snapshot.deliverables | length) ==
-        $expected_deliverable_count
-    ' <<< "$MCP_RESPONSE" >/dev/null; then
-    echo "Agent v4 MCP smoke: $label final snapshot failed parity assertions" >&2
-    jq -c . <<< "$MCP_RESPONSE" >&2 || true
+  if [[ -n "$expected" ]] && ! jq -e --slurpfile old "$expected" '
+    $old[0].result.structuredContent.data as $stored |
+    .result.structuredContent.data.manifest |
+    .application_id == $stored.snapshot.application.id
+    and .application_revision == $stored.snapshot.application.revision
+    and .snapshot_sha256 == $stored.snapshot_sha256
+    and .pack == $stored.snapshot.pack
+    and (.documents | length) == ($stored.snapshot.deliverables | length)
+  ' <<< "$MCP_RESPONSE" >/dev/null; then
+    echo "Agent v4 MCP smoke: $label verified re-export differs from the approved snapshot" >&2
     exit 1
   fi
-  printf '%s\n' "$MCP_RESPONSE" > "$smoke_root/$label-lifecycle-final.json"
+  printf '%s\n' "$MCP_RESPONSE" > "$output/$label-export-final.json"
 }
 
 generic_plan='[{
@@ -1319,15 +1380,7 @@ qualify_application_lifecycle \
   primary-document \
   PRIVATE-MCP-ACADEMIC
 
-exec 3>&-
-if ! wait "$mcp_pid"; then
-  echo "Agent v4 MCP smoke: dynamic MCP server failed" >&2
-  sed -n '1,120p' "$smoke_root/dynamic-mcp.stderr" >&2
-  exit 1
-fi
-exec 4<&-
-mcp_fds_open=false
-mcp_pid=""
+finish_mcp_session
 
 "$binary" --workspace "$workspace" workspace check --json \
   | jq -e '.ok == true and .data.ok == true' >/dev/null
@@ -1393,6 +1446,26 @@ for reopened_workspace in "$workspace" "$restored"; do
     | jq -e --slurpfile expected "$smoke_root/candidates/generic-local-draft.json" \
       '.ok == true and .data == $expected[0]' >/dev/null
 done
+
+if [[ -n "$upgrade_binary" ]]; then
+  # Only the copy recovered from this run's synthetic backup is upgraded.
+  upgrade_dir="$smoke_root/upgrade"
+  mkdir "$upgrade_dir"
+  "$binary" version --json > "$upgrade_dir/before.json"
+  "$upgrade_binary" version --json > "$upgrade_dir/after.json"
+  "$upgrade_binary" --workspace "$restored" workspace upgrade --json \
+    | jq -e '.ok == true and .status == "ready"' >/dev/null
+  start_mcp_session "$upgrade_binary" "$restored" "$upgrade_dir"
+  for label in generic academic; do
+    expected="$smoke_root/$label-lifecycle-final.json"
+    application_id="$(jq -er '.result.structuredContent.data.snapshot.application.id' "$expected")"
+    qualify_export "$label" "$application_id" "$upgrade_dir" "$expected"
+  done
+  finish_mcp_session
+  "$upgrade_binary" --workspace "$restored" workspace check --json \
+    | jq -e '.ok == true and .data.ok == true' >/dev/null
+  echo "Agent v4 MCP smoke: restored dual-Pack upgrade and fresh guarded re-export passed"
+fi
 
 jq -n --slurpfile generic "$smoke_root/generic-lifecycle-final.json" \
   --slurpfile academic "$smoke_root/academic-lifecycle-final.json" '{

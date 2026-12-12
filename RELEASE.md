@@ -2,8 +2,9 @@
 
 ## Current state
 
-- Checked-in source: `1.0.0-beta.14`, published and verified on npm `next`, Cargo
-  and PyPI. The native npm and PyPI packages support macOS ARM64 and Linux GNU x86_64/arm64.
+- Checked-in source: `1.0.0-beta.15`, an unpublished local CLI candidate.
+- [Beta.14](#beta14-registry-publication) remains the verified registry release on npm `next`,
+  Cargo and PyPI. The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.
@@ -213,6 +214,22 @@ No Git tag or GitHub Release was created. Actual human academic acceptance, curr
 qualification, the consented cohort and full signed native qualification remain pending. The new
 human trial is prepared separately under `dist/beta12-host-acceptance/`; no user observation is
 marked passed. Formal RC and Stable gates are unchanged.
+
+## Beta.15 local candidate
+
+This source update keeps academic Pack 1.0.4 for new Applications. Existing Applications
+retain their original Pack, templates and approval requirements. The CLI resolves that
+exact binding for guarded changes and exports. It checks conflicting academic identity fields
+before approval and export. The Materials Skill reads required fields from the bound Pack.
+
+Managed PDF rendering adds the 7,409,988-byte CanISend Han font for common Simplified Chinese
+characters and stops on a missing glyph. The external Typst guidance covers long CV lists,
+the minimum compiler version and local package verification. Template synchronization checks
+the manifest and entry file against the recorded upstream commit. See the
+[candidate notes](release/RELEASE_NOTES.md) for user actions and limits.
+
+There is no Beta.15 registry publication, native qualification or real-Host acceptance
+record here. The [installation guide](docs/guides/installation.md) still targets Beta.14.
 
 ## Beta.14 registry publication
 

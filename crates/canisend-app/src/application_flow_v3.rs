@@ -1,8 +1,7 @@
 use std::path::Path;
 
 use canisend_contracts::{
-    ApplicationId, ApplicationPackBindingV3, NextAction, Revision, SafeRelativePath,
-    WORKSPACE_V3_FORMAT, WorkflowPackId,
+    ApplicationId, NextAction, Revision, SafeRelativePath, WORKSPACE_V3_FORMAT, WorkflowPackId,
 };
 use canisend_core::VerifiedWorkflowPackBundle;
 use canisend_io::EmbeddedTypstCompiler;
@@ -12,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     ActionReceipt, Application, ApplicationError, PrivateExportConsent,
     application::open_workspace, built_in_academic_job_pack, built_in_generic_application_pack,
-    built_in_workflow_pack_registry,
+    workflow_pack::resolve_exact_pack,
 };
 
 pub use canisend_store::{
@@ -345,21 +344,7 @@ pub(crate) fn exact_application_pack(
     application_id: &str,
 ) -> Result<VerifiedWorkflowPackBundle, ApplicationError> {
     let stored = Application::application_model_v3(root, application_id)?.data;
-    resolve_exact_pack(&stored.snapshot.pack)
-}
-
-fn resolve_exact_pack(
-    binding: &ApplicationPackBindingV3,
-) -> Result<VerifiedWorkflowPackBundle, ApplicationError> {
-    let registry = built_in_workflow_pack_registry()?;
-    registry
-        .resolve_exact(&binding.id, &binding.version, &binding.content_digest)
-        .cloned()
-        .map_err(|error| {
-            ApplicationError::ResourceIntegrity(format!(
-                "Application references an unavailable or substituted workflow Pack: {error}"
-            ))
-        })
+    resolve_exact_pack(&stored.snapshot.pack).cloned()
 }
 
 pub(crate) fn requested_built_in_pack(

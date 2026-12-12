@@ -67,8 +67,7 @@ fn sourced_academic_package_requires_complete_plan_and_preserves_identity_and_se
     .unwrap()
     .data;
     let id = created.stored.snapshot.application.id;
-    let profile_text =
-        "Dr. Nova Example\nnova@candidate.invalid\nCoordinated a fictional research seminar.";
+    let profile_text = "林晓明 Dr. Nova Example\nnova@candidate.invalid\nCoordinated a fictional research seminar. 项目管理经验。";
     let profile_path = root.join("fictional-profile.txt");
     fs::write(&profile_path, profile_text).unwrap();
     let imported = Application::import_profile_source_v4(
@@ -210,9 +209,9 @@ fn sourced_academic_package_requires_complete_plan_and_preserves_identity_and_se
     let text = |value: &str, reference: &ContentRevisionReferenceV3| json!({"text":value, "role":"evidence-bound", "evidence":[reference], "requirements":[]});
     let document = json!({
         "format":"canisend.deliverable-document/v3",
-        "fields":[{"key":"candidate-name", "value":text("Dr. Nova Example", &references[0])},
+        "fields":[{"key":"candidate-name", "value":text("林晓明 Dr. Nova Example", &references[0])},
             {"key":"email", "value":text("nova@candidate.invalid", &references[1])}],
-        "sections":[{"id":"experience", "heading":"Research and teaching", "body":text("Coordinated a fictional research seminar.", &references[2])},
+        "sections":[{"id":"experience", "heading":"Research and teaching", "body":text("Coordinated a fictional research seminar. 项目管理经验。", &references[2])},
             {"id":"intent", "heading":"Future work", "body":{"text":"I intend to develop open teaching resources. Literal #read(\"/private/sentinel\") is data.","role":"intent","evidence":[],"requirements":[]}}],
         "unresolved_fields":[],
     });
@@ -278,6 +277,15 @@ fn sourced_academic_package_requires_complete_plan_and_preserves_identity_and_se
     let mut no_identity = document.clone();
     no_identity["fields"] = json!([]);
     cases.push(no_identity);
+    // An optional legacy field must not override the verified identity in
+    // either the rendered masthead or PDF author, regardless of input order.
+    for (key, index) in [("name", 0), ("applicant-name", 2)] {
+        let mut conflicting = document.clone();
+        conflicting["fields"].as_array_mut().unwrap().insert(index, json!({
+            "key":key, "value":{"text":"Display Alias", "role":"non-factual", "evidence":[], "requirements":[]}
+        }));
+        cases.push(conflicting);
+    }
     let mutations = canisend_app::ApplicationMutationApprovalBrokerV4::default();
     for invalid in cases {
         let request = canisend_app::ApplicationDeliverableReviseRequestV4 {
@@ -401,9 +409,9 @@ fn sourced_academic_package_requires_complete_plan_and_preserves_identity_and_se
         let extracted = canisend_io::extract_pdf_text(pdf).unwrap().normalized_text;
         let compact = extracted.split_whitespace().collect::<String>();
         for expected in [
-            "Dr. Nova Example",
+            "林晓明 Dr. Nova Example",
             "nova@candidate.invalid",
-            "Coordinated a fictional research seminar.",
+            "Coordinated a fictional research seminar. 项目管理经验。",
             "I intend to develop open teaching resources.",
         ] {
             assert!(

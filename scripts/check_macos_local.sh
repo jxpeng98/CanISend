@@ -96,11 +96,17 @@ case "$mode" in
   pypi)
     test "$target" = aarch64-apple-darwin # Current wheel smoke supports ARM64 only.
     bash packaging/pypi/build.sh "$checks/wheels"
-    twine check --strict "$checks/wheels"/*.whl
-    bash packaging/pypi/smoke.sh "$checks/wheels" "$checks/venv"
+    shopt -s nullglob
+    wheels=("$checks/wheels"/canisend-*.whl)
+    if [[ ${#wheels[@]} -ne 1 ]]; then
+      echo "Expected exactly one local CanISend wheel." >&2
+      exit 1
+    fi
+    twine check --strict "${wheels[0]}"
+    bash packaging/pypi/smoke.sh "${wheels[0]}" "$checks/venv" "$target"
     CANISEND_TEST_CLI_BINARY="$checks/venv/bin/canisend" cargo test -p canisend --locked --test mcp_protocol
     CANISEND_TEST_CLI_BINARY="$checks/venv/bin/canisend" cargo test -p canisend --locked --test binary_contract workspace_upgrade
-    shasum -a 256 "$checks/wheels"/*.whl > "$checks/SHA256SUMS"
+    shasum -a 256 "${wheels[0]}" > "$checks/SHA256SUMS"
     ;;
 esac
 echo "PASS: local macOS $mode checks; not formal release qualification."

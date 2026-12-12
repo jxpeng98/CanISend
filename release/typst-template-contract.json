@@ -8,6 +8,16 @@
     "typst_pdf": "0.15.1",
     "font_pack": "typst-assets-full",
     "font_source": "typst_assets::fonts()",
+    "han_fallback": {
+      "family": "CanISend Han",
+      "path": "crates/canisend-io/fonts/CanISendHan-Regular.ttf",
+      "bytes": 7409988,
+      "sha256": "3341271491d48a5beadd1b1a2bb2a3f9412a85ef371cbfe02c0731a9468ec1f2",
+      "license": "OFL-1.1",
+      "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "source_commit": "a85815a42757630ce188fdad368c2dfc444d4773",
+      "source_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+    },
     "system_font_discovery": false,
     "external_file_access": false,
     "external_package_resolution": false,
@@ -17,7 +27,8 @@
     "scripts": [
       "latin",
       "greek",
-      "cyrillic"
+      "cyrillic",
+      "han"
     ],
     "math": true,
     "symbols": true,
@@ -33,6 +44,7 @@
     "all-document-section-kinds",
     "unicode-math-url-list-table-two-page",
     "missing-font-bounded-fallback",
+    "han-fallback-and-missing-glyph-rejection",
     "restricted-world-file-and-package-rejection"
   ],
   "warning_policy": "zero-for-product-template-fixtures",
@@ -137,6 +149,7 @@
         "source_sha256": "494eb17ece6c7a48e5c99dc70a35c944cee4183aba59fc676ba65a484100ea66",
         "source_bytes": 28284,
         "source_patches": [],
+        "compiler": "0.15.0",
         "version": "1.1.0"
       }
     },
@@ -183,6 +196,7 @@
         "source_sha256": "5e9473021a5efe12a034be25a7c8ec64ca2bbd16b6f3a502d8c77b61c9e0d9a0",
         "source_bytes": 37674,
         "source_patches": [],
+        "compiler": "0.15.0",
         "version": "2.2.0"
       }
     }

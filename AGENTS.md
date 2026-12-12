@@ -36,10 +36,11 @@ Report source checks, remote CI, artifact qualification and real-user acceptance
 <!-- canisend:typst-preview:start -->
 ## Typst templates
 
-Standalone authoring imports `@preview/modernpro-cv:2.2.0` for CVs and
-`@preview/modernpro-coverletter:1.1.0` for cover letters and statements. When Typst cannot
-obtain that exact version, use the same-named `@local` package and version instead. See the
-[template guide](docs/guides/typst-templates.md) for APIs, the local fallback and upgrade instructions.
+For standalone files, run `typst --version` first. Both packages require Typst 0.15.0 or later.
+Import `@preview/modernpro-cv:2.2.0` for CVs and `@preview/modernpro-coverletter:1.1.0` for
+letters and statements. Use the [template guide](docs/guides/typst-templates.md) for long
+lists and upgrades. If a package is unavailable, verify the same-named `@local` package and
+version against the guide's SHA-256 before using it in a temporary copy.
 Keep these pins aligned with `release/modernpro-sources.json` and the embedded template contract.
 `scripts/sync_typst_templates.py` updates this section, shipped Host guides and Materials Skills
 alongside template changes. Use `--guidance-only --check` to check guidance without source checkouts.
