@@ -179,6 +179,21 @@ cross-document consistency and explicit gaps. If visual document inspection is u
 report that limit. Neither a validated Skill manifest nor the dual-Pack smoke establishes these
 model-level outcomes automatically.
 
+### First-time user trial
+
+Give a newcomer the [quick start](quick-start.md#try-a-short-application-without-personal-files)
+and a disposable folder. Let them choose a Host and follow the River Fund exercise without
+coaching. Only the participant may respond to native forms. Record the Host and build,
+time to the first useful checklist, repeated questions, and any point requiring help.
+Keep the log free of private text and tokens.
+
+Check whether the participant can identify both limits, distinguish a forecast from
+attendance and spot the missing cost. Ask them to resume in a fresh session, change
+the venue quote to £90, check the new £360 total and locate the matching PDFs after
+an authorized export. Ask what each permission allows. If they decline, verify the
+operation stops and record where the trial ended. Report observed outcomes per task
+separately from automated checks.
+
 ### Current-surface review cases
 
 - A new Application request uses the supported CLI creation schema; it must not wait for a

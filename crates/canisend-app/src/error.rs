@@ -373,12 +373,19 @@ fn classify_store(error: &StoreError) -> Classification {
                         .to_owned(),
             }),
         ),
+        StoreError::WorkspaceExists(_) => (
+            None,
+            Some(NextAction {
+                action: "resume the existing workspace".to_owned(),
+                description: "Open that folder and run canisend app list. To check the connection instructions, run canisend host status --host HOST with your chosen Host.".to_owned(),
+            }),
+        ),
         StoreError::WorkspaceNotFound(_) => (
             None,
             Some(NextAction {
                 action: "choose or initialize a CanISend workspace".to_owned(),
                 description:
-                    "Choose a new workspace directory, or select an existing canisend.toml"
+                    "Open the folder containing canisend.toml and run canisend app list. For a new workspace, run canisend -w ./applications ws init"
                         .to_owned(),
             }),
         ),

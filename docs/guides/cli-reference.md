@@ -85,9 +85,9 @@ Use `-a ID` for the application on each selected-application command below.
 | `plan show -a ID` | Show the document plan, decisions and blockers. |
 | `deliverable list -a ID` | List document IDs, titles, states and revisions. |
 | `deliverable show -a ID --deliverable ID` | Show one document's metadata. |
-| `review show -a ID --confirm-private-read` | Read current document content for review. Text output preserves paragraphs. |
-| `export list -a ID` | List existing export directories and document counts. |
-| `export show -a ID --destination DIR` | Verify an export and list its files. Use the workspace-relative directory from `export list`. |
+| `review show -a ID --confirm-private-read` | Read drafts without approving them. For structured drafts, `--text` shows paragraphs, citation counts and unresolved fields. Use `--json` for exact references. |
+| `export list -a ID` | Use `--text` to find verified directories grouped by whether they match the current application. |
+| `export show -a ID --destination DIR` | Verify the PDFs and check the snapshot match with `--text`. Use the workspace-relative directory from `export list`. |
 
 Creating drafts, changing evidence links, approving and producing exports use the
 [MCP workflow](agent-integration.md) in one connection. CLI `export` commands inspect
@@ -102,7 +102,8 @@ interrupted response. Resume the [guarded revision steps](agent-integration.md#r
 at the first proposed requirement or stale item. If all documents are current, check
 review and export status before requesting another write.
 
-`export show` verifies the files in a directory, including historical exports. Compare
+`export show` also verifies historical files. If no export matches the current snapshot,
+review the drafts and request a fresh local export through your Host. For JSON, compare
 the manifest's `application_revision`, `snapshot_sha256` and `pack` with the approved
 `app show` result before treating a verified directory as current.
 

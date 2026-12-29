@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod app_adapter;
+mod document_text;
 mod local_task;
 
 use std::{
@@ -29,7 +30,8 @@ use serde_json::{Value, json};
 #[command(
     name = "canisend",
     about = "Prepare, review and export evidence-backed applications",
-    after_help = "Examples:\n  canisend -w ./applications ws init --host codex\n  canisend -w ./applications ws upgrade\n  canisend app list\n  canisend app show -a APPLICATION_ID\n\nUse COMMAND --help for details. --json and --text work before or after commands, except mcp serve.",
+    before_help = "First time? Run canisend -w ./applications ws init --host codex\nFor Claude Code use --host claude. Returning? Open your workspace and run canisend app list.",
+    after_help = "Use COMMAND --help for details. --json and --text work before or after commands, except mcp serve.",
     disable_version_flag = true
 )]
 struct Cli {
@@ -303,14 +305,14 @@ enum DeliverableCommand {
 
 #[derive(Debug, Subcommand)]
 enum ReviewCommand {
-    /// Read current documents for review; requires private-read consent.
+    /// Read private drafts with --confirm-private-read. Use --text for paragraphs or --json for exact citations.
     #[command(visible_alias = "show")]
     Inspect(PrivateApplicationIdArgs),
 }
 
 #[derive(Debug, Subcommand)]
 enum ExportCommand {
-    /// List exported directories and document counts.
+    /// Find verified local exports and see which match the current application.
     List(ApplicationIdArgs),
     /// Verify an export directory and show its files.
     Show(ExportShowArgs),
@@ -2123,20 +2125,19 @@ fn plan_show(
     let root = app_adapter::workspace_root_v4(workspace_path, operation)?;
     let receipt = Application::show_plan_v4(&root, application_id)
         .map_err(|error| app_adapter::failure(operation, error))?;
-    let state = if receipt.data.plan.is_some() {
-        "Plan: current"
-    } else {
-        "Plan: not created"
-    };
     success(operation, &receipt.status, &receipt.data, {
         let mut lines = vec![
             format!("Application: {}", receipt.data.context.application_id),
             format!("Pack: {}", receipt.data.context.pack.id),
-            state.to_owned(),
         ];
+        if receipt.data.plan.is_none() {
+            lines.push(
+                "No plan yet. Check the brief and supporting evidence with your Host.".to_owned(),
+            );
+        }
         lines.extend(receipt.data.plan.iter().flat_map(|plan| {
             let mut details = vec![format!(
-                "State: {:?}; revision: {}",
+                "Plan: {:?} (revision {})",
                 plan.state,
                 plan.revision.get()
             )];
@@ -2159,6 +2160,10 @@ fn plan_show(
     })
 }
 
+fn progress_hint(application_id: &str) -> String {
+    format!("For the next step, run canisend app show -a {application_id} in this workspace.")
+}
+
 fn deliverable_list(
     workspace_path: Option<PathBuf>,
     application_id: &str,
@@ -2174,6 +2179,9 @@ fn deliverable_list(
             format!("Pack: {}", receipt.data.context.pack.id),
             format!("Deliverables: {count}"),
         ];
+        if count == 0 {
+            lines.push(progress_hint(application_id));
+        }
         lines.extend(receipt.data.deliverables.iter().map(|item| {
             format!(
                 "{}  {}  [{:?}; revision {}]",
@@ -2240,15 +2248,26 @@ fn review_inspect(
     success(operation, &receipt.status, &receipt.data, {
         let mut lines = vec![
             format!("Application: {application_id}"),
-            format!("Deliverables reviewed: {}", receipt.data.deliverables.len()),
-            "Submission performed: no".to_owned(),
+            format!("Documents for review: {}", receipt.data.deliverables.len()),
         ];
-        lines.extend(receipt.data.deliverables.iter().flat_map(|item| {
-            vec![
-                format!("\n## {}\n", item.deliverable.title),
-                item.content.clone(),
-            ]
-        }));
+        if receipt.data.deliverables.is_empty() {
+            lines.push(progress_hint(application_id.as_str()));
+        } else {
+            lines.push("Reading leaves approval and submission unchanged.".to_owned());
+        }
+        for item in &receipt.data.deliverables {
+            let document = &item.deliverable;
+            lines.push(format!(
+                "\n## {} ({:?}, revision {})\n",
+                document.title,
+                document.state,
+                document.revision.get()
+            ));
+            lines.extend(document_text::lines(
+                document.media_type.as_deref(),
+                &item.content,
+            ));
+        }
         lines
     })
 }
@@ -2262,18 +2281,40 @@ fn export_list(
     let receipt = Application::list_exports_v4(&root, application_id)
         .map_err(|error| app_adapter::failure(operation, error))?;
     success(operation, &receipt.status, &receipt.data, {
+        let context = &receipt.data.context;
         let mut lines = vec![
-            format!("Application: {}", receipt.data.context.application_id),
+            format!(
+                "Application: {} (revision {})",
+                context.application_id,
+                context.application_revision.get()
+            ),
             format!("Verified local exports: {}", receipt.data.exports.len()),
         ];
-        lines.extend(receipt.data.exports.iter().map(|item| {
-            format!(
-                "{}  [{} documents; revision {}]",
-                item.destination,
-                item.document_count,
-                item.application_revision.get()
-            )
-        }));
+        let (current, previous): (Vec<_>, Vec<_>) = receipt.data.exports.iter().partition(|item| {
+            context.matches_snapshot(item.application_revision, &item.snapshot_sha256)
+        });
+        if current.is_empty() {
+            lines.push(
+                "No export matches this snapshot. Request a local export in your Host when ready."
+                    .to_owned(),
+            );
+            lines.push(progress_hint(application_id));
+        }
+        for (label, items) in [("Current snapshot", current), ("Other snapshots", previous)] {
+            if items.is_empty() {
+                continue;
+            }
+            lines.push(label.to_owned());
+            for item in items {
+                lines.push(format!(
+                    "  {}  (revision {}, {} PDF{})",
+                    item.destination,
+                    item.application_revision.get(),
+                    item.document_count,
+                    if item.document_count == 1 { "" } else { "s" }
+                ));
+            }
+        }
         lines
     })
 }
@@ -2289,6 +2330,18 @@ fn export_show(
             .map_err(|error| app_adapter::failure(operation, error))?;
     success(operation, &receipt.status, &receipt.data, {
         let mut lines = vec![
+            if receipt.data.context.matches_snapshot(
+                receipt.data.manifest.application_revision,
+                &receipt.data.manifest.snapshot_sha256,
+            ) {
+                "Verified files match the current application snapshot.".to_owned()
+            } else {
+                format!(
+                    "These files belong to a different snapshot (export revision {}, current revision {}). Check the current application before using them.",
+                    receipt.data.manifest.application_revision.get(),
+                    receipt.data.context.application_revision.get()
+                )
+            },
             format!("Destination: {}", receipt.data.manifest.destination),
             format!(
                 "Verified documents: {}",
@@ -2296,14 +2349,14 @@ fn export_show(
             ),
             "Submission performed: no".to_owned(),
         ];
-        lines.extend(
-            receipt
-                .data
-                .manifest
-                .documents
-                .iter()
-                .map(|item| format!("{}  [{} pages]", item.relative_path, item.page_count)),
-        );
+        lines.extend(receipt.data.manifest.documents.iter().map(|item| {
+            format!(
+                "{}  [{} page{}]",
+                item.relative_path,
+                item.page_count,
+                if item.page_count == 1 { "" } else { "s" }
+            )
+        }));
         lines
     })
 }

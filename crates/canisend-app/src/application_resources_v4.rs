@@ -24,6 +24,15 @@ pub struct ApplicationResourceContextV4 {
     pub snapshot_sha256: Sha256Digest,
 }
 
+impl ApplicationResourceContextV4 {
+    /// Compare a verified export for this Application and Pack with the current snapshot.
+    /// Matching files alone do not establish current evidence or permission to submit.
+    #[must_use]
+    pub fn matches_snapshot(&self, revision: Revision, digest: &Sha256Digest) -> bool {
+        self.application_revision == revision && &self.snapshot_sha256 == digest
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RequirementListReadModelV4 {
@@ -459,6 +468,12 @@ mod tests {
         let requirements = Application::list_requirements_v4(&root, application_id.as_str())
             .expect("Requirement list");
         assert_eq!(requirements.operation, "requirement.list");
+        let context = &requirements.data.context;
+        assert!(context.matches_snapshot(context.application_revision, &context.snapshot_sha256));
+        assert!(!context.matches_snapshot(
+            context.application_revision,
+            &canisend_contracts::Sha256Digest::try_new("0".repeat(64)).unwrap()
+        ));
         assert_eq!(requirements.data.requirements.len(), 1);
         assert_eq!(requirements.data.context.application_id, application_id);
         assert_eq!(

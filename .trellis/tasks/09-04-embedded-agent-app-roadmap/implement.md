@@ -2141,3 +2141,32 @@ Upgrading each baseline workspace refreshed the Workflow Skill
 without replacing its original README. No live Host was configured. The line counts measure
 CLI output only. A real Host trial still needs to observe whether a newcomer gets the
 requested file set without repeating facts or making unnecessary choices.
+
+### First-time application walkthrough and recovery
+
+2026-12-29. Compared `16bfa6aa` with this change on macOS ARM64 in disposable
+workspaces. The quick start's relative path could select a different folder after a
+Host changed directory. Registration now uses the checked workspace's absolute path.
+Both local Codex and Claude Code CLIs registered in isolated homes. For Antigravity
+and generic we tested the generated configuration only. Starting the MCP process
+from each configuration in two directories returned the selected ID in 8 of 8 checks.
+The regression includes a same-named second workspace, spaces, Unicode and an
+apostrophe. Repeated initialization left existing files unchanged.
+
+Created the fictional River Fund case from its brief and verified the pending
+requirements and empty document, review and export guidance. In the dual-Pack smoke
+the longest text review line fell from 452 to 121 characters for the generic sample
+and from 964 to 123 for the academic sample. All three bodies remained present and
+the raw document format appeared zero times. These are output measures only.
+Verified refusal without consent, stale plan display, resumption, changed PDFs,
+current versus historical snapshots, and recovery of drafts without export files.
+Compiled the standalone CV, letter and statement examples with Typst 0.15.1 and
+inspected the three sample pages and three revised managed pages.
+
+Local checks passed with 186 Rust tests across the selected targets. One public
+endpoint test was ignored and the macOS test linker warned about unwind table size.
+Formatting, affected Clippy, documented quick start, Host lifecycle, dual-Pack MCP
+smoke and `xtask source check` passed. No real application, model session or native
+user response was used. The [participant trial](../../../docs/guides/agent-acceptance.md#first-time-user-trial)
+still needs to measure comprehension, writing quality and completion without help.
+Remote CI, package qualification and publication were outside this check.

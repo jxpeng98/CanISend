@@ -84,6 +84,39 @@ check_resume_hint() {
     '
 }
 
+# Check the same files a returning applicant sees. Keep private test output out of logs.
+check_revision_text() {
+  local label="$1" id="$2" review listing previous current bodies body
+  local prefix="applications/$id/exports"
+  if review="$("$binary" -w "$workspace" review show -a "$id" --text 2>&1)" ||
+    [[ "$review" != *consent.required* || "$review" == *PRIVATE-MCP* ]]; then
+    echo "Agent v4 MCP smoke: $label review did not protect private text" >&2
+    exit 1
+  fi
+  review="$("$binary" -w "$workspace" review show -a "$id" --confirm-private-read --text)"
+  bodies="$("$binary" -w "$workspace" review show -a "$id" --confirm-private-read --json |
+    jq -er '.data.deliverables[] | .content | fromjson | .sections[].body.text')"
+  while IFS= read -r body; do
+    if [[ "$review" != *"$body"* ]]; then
+      echo "Agent v4 MCP smoke: $label review omitted draft text" >&2
+      exit 1
+    fi
+  done <<< "$bodies"
+  if [[ "$review" != *"Programme management"* || "$review" != *"Evidence citations"* ||
+        "$review" == *canisend.deliverable-document* || "$review" == *sha256* ]]; then
+    echo "Agent v4 MCP smoke: $label text review is missing prose or contains raw records" >&2
+    exit 1
+  fi
+  listing="$("$binary" -w "$workspace" export list -a "$id" --text)"
+  previous="$("$binary" -w "$workspace" export show -a "$id" --destination "$prefix/$label-smoke" --text)"
+  current="$("$binary" -w "$workspace" export show -a "$id" --destination "$prefix/$label-revised-smoke" --text)"
+  if [[ "$listing" != *"Current snapshot"*"$prefix/$label-revised-smoke"*"Other snapshots"*"$prefix/$label-smoke"* ||
+        "$previous" != *"different snapshot"* || "$current" != *"match the current application snapshot"* ]]; then
+    echo "Agent v4 MCP smoke: $label current and previous exports are ambiguous" >&2
+    exit 1
+  fi
+}
+
 resume_revision() {
   local label="$1" plan="$2" drafts="$3" original id show revision_snapshot draft final edits remaining
   original="$smoke_root/$label-lifecycle-final.json"
@@ -112,6 +145,12 @@ resume_revision() {
     {decisions: [.requirements[] | {requirement_id:.id, decision:"confirm"}]}
   ' <<< "$revision_snapshot")"
   check_resume_hint "$id" plan.show
+  local displayed_plan
+  displayed_plan="$("$binary" -w "$workspace" plan show -a "$id" --text)"
+  if [[ "$displayed_plan" != *"Plan: Stale"* || "$displayed_plan" == *"Plan: current"* ]]; then
+    echo "Agent v4 MCP smoke: $label superseded plan still appears current" >&2
+    exit 1
+  fi
   revision_step plan.propose "$(jq -nc --argjson plan "$plan" '{decision:"proceed", deliverables:$plan}')"
   revision_step plan.confirm '{}'
   check_resume_hint "$id" deliverable.list
@@ -152,6 +191,7 @@ resume_revision() {
   ' "$final"
   check_resume_hint "$id" export.list
   qualify_export "$label-revised" "$id" "$smoke_root/revisions" "$final" 2
+  check_revision_text "$label" "$id"
   revision_assert "$label new PDF bindings" --argjson approved "$revision_snapshot" --slurpfile prior "$smoke_root/$label-export-final.json" '
     .result.structuredContent.data.manifest.documents as $docs |
     all($approved.deliverables[]; . as $item | any($docs[];
@@ -184,11 +224,19 @@ qualify_revisions() {
     jq -e '.ok' >/dev/null
   "$binary" workspace restore "$smoke_root/revisions/backup" "$recovered" --json |
     jq -e '.ok and .data.application_count == 2' >/dev/null
+  local candidate
+  candidate="$("$binary" -w "$recovered" local-task candidate-show --task "$local_task_id" --confirm-private-read --text)"
+  if [[ "$candidate" != *"PRIVATE-MCP-GENERIC-DELIVERABLE"* || "$candidate" != *"Evidence citations"* ||
+        "$candidate" == *canisend.deliverable-document* ]]; then
+    echo "Agent v4 MCP smoke: restored local draft is unreadable" >&2
+    exit 1
+  fi
   for label in generic academic; do
     approved="$smoke_root/revisions/$label-approved.json"
     id="$(jq -er '.result.structuredContent.data.snapshot.application.id' "$approved")"
     "$binary" --workspace "$recovered" application show --application "$id" --json |
       jq -e --slurpfile expected "$approved" '.ok and .data == $expected[0].result.structuredContent.data' >/dev/null
+    "$binary" -w "$recovered" export list -a "$id" --text | grep -F "No export matches this snapshot" >/dev/null
     "$binary" --workspace "$recovered" export list --application "$id" --json |
       jq -e '.ok and .data.exports == []' >/dev/null
   done

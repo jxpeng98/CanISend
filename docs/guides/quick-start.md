@@ -12,6 +12,12 @@ in your Host. For a managed application, follow the printed registration command
 configuration from that folder and reconnect. Setup alone grants no consent. Use
 `canisend host status --host codex` inside the folder with your chosen Host for details.
 
+**Already set up?** Open the original folder and run `canisend app list`. If your Host
+shows different applications, compare `canisend ws status` with the workspace ID your Host
+reads via `canisend_workspace_status`. Stop if they differ. Update any old relative path
+in the Host's CanISend entry using the full path from `host status`, then reconnect and
+check again before sharing private materials.
+
 ## Ask for the result you need
 
 Share the instructions and any notes, CV or draft you want the Host to use. Try this
@@ -36,6 +42,24 @@ For a full set, check the proposed files and gaps, then review the drafts. When 
 ask for verified local PDFs. You control private access and export. CanISend never
 submits for you. To resume, name the application in the same folder. The
 [CLI reference](cli-reference.md) explains how to check progress and revise it.
+
+### Try a short application without personal files
+
+In a practice folder, start with this fictional brief.
+
+> The River Fund requires a 300-word project narrative and a one-page budget note.
+> Funding is capped at £500. What do I need to prepare? Give me a checklist first.
+
+Look for both files, their limits and a question about the project. Then add a few facts.
+
+> I scheduled four pilot workshops. We expect 30 people in total. The venue quoted
+> £80 per workshop. Printing costs are unknown. Draft both documents and flag gaps.
+
+Check that attendance is a forecast, venue hire totals £320 and printing stays unpriced.
+Try closing the conversation and asking to continue the saved River Fund application.
+If a figure changes, correct it once and review both files. When you authorize a local
+export, ask for the exact PDF paths. In `canisend export list -a ID --text`, use the
+directory under **Current snapshot**. Get the application ID from `canisend app list`.
 
 ## Start with just a CV
 

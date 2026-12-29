@@ -180,11 +180,11 @@ impl Application {
     ) -> Result<ActionReceipt<ApplicationFlowReviewReadModelV3>, ApplicationError> {
         if consent.is_none() {
             return Err(ApplicationError::ConsentRequired {
-                message: "Review reads private Pack-bound Deliverable bodies".to_owned(),
+                message: "Review needs permission to display private drafts locally.".to_owned(),
                 remediation: NextAction {
-                    action: "grant private read consent".to_owned(),
+                    action: "choose what to read".to_owned(),
                     description:
-                        "Confirm that the current Deliverable bodies may be opened locally for review"
+                        "Check document titles and progress without opening the drafts, or authorize this read to see the text."
                             .to_owned(),
                 },
             });
