@@ -1819,7 +1819,7 @@ fn source_revision_survives_host_restart_in_both_packs() {
         request["arguments"]["expected_revision"] = json!(2);
         request["arguments"]["source"] =
             json!(current.snapshot.requirements[0].source_span.content);
-        let unchanged = mcp.request(2, "tools/call", request);
+        let unchanged = mcp.request(2, "tools/call", request.clone());
         assert_eq!(
             unchanged["result"]["structuredContent"]["preview"]["status"], "unchanged",
             "{unchanged}"
@@ -1828,6 +1828,72 @@ fn source_revision_survives_host_restart_in_both_packs() {
             unchanged["result"]["structuredContent"]
                 .get("preview_token")
                 .is_none()
+        );
+        assert!(mcp.confirmations.is_empty());
+        // Two independent Brokers preview different edits against the same durable head.
+        let prepare = |peer: &mut McpProcess, text: &str| {
+            let mut edit = request.clone();
+            let args = &mut edit["arguments"];
+            args["text"] = json!(text);
+            let mapped = &mut args["requirements"][requirement.id.as_str()];
+            mapped["statement"] = json!(text);
+            mapped["end_byte"] = json!(text.len());
+            let preview = peer.request(3, "tools/call", edit);
+            let (token, digest) = mutation_preview_binding(&preview);
+            json!({"name": "canisend_source_revise_commit", "arguments": {
+                "application_id": id, "preview_token": token, "preview_sha256": digest,
+                "request_confirmation": true
+            }})
+        };
+        let stale = prepare(&mut mcp, "Provide a short narrative.");
+        let mut writer = McpProcess::start(&root);
+        writer.initialize();
+        let correction = "Provide a detailed narrative.";
+        let commit = prepare(&mut writer, correction);
+        let form = writer.pending_confirmation(4, commit.clone());
+        writer.send(&json!({"jsonrpc": "2.0", "id": form,
+            "result": {"action": "accept", "content": {"confirm": true}}}));
+        // Wait for the server to emit a reply, then lose it without decoding the receipt.
+        assert!(!writer.stdout.fill_buf().unwrap().is_empty());
+        drop(writer);
+        let committed = Application::application_model_v4(&root, id.as_str())
+            .unwrap()
+            .data;
+        assert_eq!(committed.snapshot.application.revision.get(), 3);
+        let updated = &committed.snapshot.requirements[0];
+        assert_eq!(updated.id, requirement.id);
+        assert_eq!(updated.statement, correction);
+        assert_eq!(updated.source_span.content.revision.get(), 3);
+        let rejected = mcp.request(4, "tools/call", stale);
+        assert_eq!(
+            rejected["error"]["data"]["code"], "approval.wrong-context",
+            "{rejected}"
+        );
+        assert!(
+            rejected["error"]["message"]
+                .as_str()
+                .unwrap()
+                .contains("Read the current state")
+        );
+        assert!(mcp.confirmations.is_empty());
+        drop(mcp);
+        let mut mcp = McpProcess::start(&root);
+        mcp.initialize();
+        let recovered = mcp.request(
+            2,
+            "tools/call",
+            json!({
+                "name": "canisend_application_show", "arguments": {"application_id": id}
+            }),
+        );
+        assert_eq!(
+            recovered["result"]["structuredContent"]["data"],
+            json!(committed)
+        );
+        let replay = mcp.request(3, "tools/call", commit);
+        assert_eq!(
+            replay["error"]["data"]["code"], "approval.missing-or-replayed",
+            "{replay}"
         );
         assert!(mcp.confirmations.is_empty());
         drop(mcp);

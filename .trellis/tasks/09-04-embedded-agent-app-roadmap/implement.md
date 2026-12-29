@@ -1251,7 +1251,7 @@ needed for the initial slice. Preserve the current qualified fixture and histori
 | I1 | Read-only exact update-impact preview at the repository owner; use the same transition and invalidation rules as commit | Preview and commit agree on projected snapshot/digest and stale IDs; preview writes no head/history/audit; bad revision/identity/deletion fails; concurrent change invalidates the expected revision | Complete locally |
 | I2 | Typed single-Requirement revision with source/span checks, private-read scope and native preview/commit; expose through existing adapters with explicit schema changes | Retain Requirement identity, increment its revision, clear obsolete confirmation, stale only affected downstream work; no-op is read/completed; denial/replay preserve state | Complete locally (CLI/MCP; recovery remains I3) |
 | I3 | Explicit Source revision/association updates and usable re-confirm/replan/revise paths after invalidation | Keep original bytes and lineage; preserve unaffected Evidence/drafts; do not auto-approve revised content or reuse stale exports; unsupported material-set changes are explicit | I3a and bounded I3b pasted-text updates complete locally; shared/file/URL updates remain |
-| I4 | Dual-Pack end-to-end revision/recovery automation and updated Skills/CLI guidance; rebuild and perform one bounded real Host journey | Both Packs revise existing input through new consent to current materials/export; old revisions recoverable; conflicting writers and interrupted responses resolve from canonical state | Pending I2–I3 |
+| I4 | Dual-Pack end-to-end revision/recovery automation and updated Skills/CLI guidance; rebuild and perform one bounded real Host journey | Both Packs revise existing input through new consent to current materials/export; old revisions recoverable; conflicting writers and interrupted responses resolve from canonical state | [Local automation complete, real Host pending](#i4-dual-pack-revision-and-recovery) |
 
 Implementation notes: ApplicationModelRepository::prepare_update already owns Requirement-to-Plan
 and Plan/Evidence-to-Deliverable invalidation. Existing v4 extraction only adds proposals before
@@ -2080,3 +2080,42 @@ retain their own logs and hashes in `dist/local-macos-*/`. Remote CI is unrun fo
 this change and requires protected PR integration. The next release work is the
 verified local artifact/evidence handoff plus the previously recorded dependency,
 Host, cohort and RC gates; none has been waived to reduce CI costs.
+
+### I4 dual-Pack revision and recovery
+
+2026-12-29. The baseline at `6c26b0a5` stopped at the first approved export and restore
+(revision 7 in each Pack). Run `scripts/smoke_agent_v4_mcp.sh target/debug/canisend NEW_DIR`
+with the rebuilt CLI. The same synthetic fixture now corrects exclusively linked pasted
+text and two UTF-8 spans, reopens MCP, confirms the proposed set, rebuilds the same Plan,
+revises existing materials, reviews them and authorizes a new local export. Shared, file
+and URL Sources and material-set changes remain outside this route.
+
+The generic document reached revision 13 of its Application and the academic letter and CV
+reached revision 14 of theirs. Old manifests and PDFs still verified. New manifests matched
+the approved Pack, snapshot and material digests. Restoring each backup reproduced its
+canonical snapshots without derived exports. Stale, partially revised and unapproved sets
+could not export. The academic letter suppresses headings by design, so the fixture changes
+paragraph text. This preserves the pinned template and tests a visible change in all three PDFs.
+
+The two-process protocol case loses the winning receipt, rejects the competing preview
+before another form, recovers the exact stored snapshot and rejects replay. Keep the
+`approval.wrong-context` code and direct the caller to read current state before retrying.
+The embedded Workflow and Materials guidance and CLI/MCP guides describe the same route.
+
+Local checks passed on macOS ARM64 with Rust 1.97.0. The protocol suite ran 9 tests,
+the approval and mutation modules ran 10 and 9, and the resource crate ran 19. Both
+edited Skills validated. Host resource lifecycle, Typst guidance sync, formatting,
+affected-crate all-target/all-feature Clippy and `xtask source check` passed. A separate
+`pdftotext` comparison found the new label once in each revised PDF and zero times in
+the three original files. The upgrade-mode smoke used the macOS ARM64 binary from
+the checksum-verified Beta.14 npm archive and the rebuilt debug CLI. Both restored
+Applications re-exported with fresh synthetic confirmations.
+
+The independent `xtask dependencies check` stopped at overdue review of RUSTSEC-2024-0320.
+The 15 exceptions with a December 15 review deadline were left unchanged.
+
+Remaining acceptance requires one real Host with the rebuilt CLI and updated Skills.
+On a disposable Application, correct pasted text after export, reconnect, review both
+academic documents and compare the new and prior outputs. Only the human operator may
+answer real forms. No submission, remote CI, package qualification or publication is
+claimed by these local checks.

@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Usage: smoke_agent_v4_mcp.sh OLD_CLI NEW_FIXTURE_DIRECTORY [UPGRADED_CLI]
-# With the third argument, also re-export both approved Applications from the restored copy.
+# Current build: revise and re-export both Applications after checking the initial backup.
+# With an upgrade pair, exercise the restored copy instead (the old CLI may predate revision).
 binary="${1:-target/release/canisend}"
 smoke_root="${2:-${TMPDIR:-/tmp}/canisend-agent-v4-mcp-smoke}"
 script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
@@ -1194,15 +1195,18 @@ qualify_application_lifecycle() {
 
 qualify_export() {
   local label="$1" application_id="$2" output="$3" expected="${4:-}"
-  local arguments
+  local arguments revision=7 expected_count="${5:-1}"
+  if [[ -n "$expected" ]]; then
+    revision="$(jq -er '.result.structuredContent.data.snapshot.application.revision' "$expected")"
+  fi
   local export_destination="applications/$application_id/exports/$label-smoke"
   arguments="$(
     jq -nc \
       --arg application_id "$application_id" \
-      --arg destination "$export_destination" \
+      --arg destination "$export_destination" --argjson revision "$revision" \
       '{
         application_id: $application_id,
-        expected_revision: 7,
+        expected_revision: $revision,
         destination: $destination,
         request_private_export: true
       }'
@@ -1215,7 +1219,7 @@ qualify_export() {
       .result.structuredContent.preview.data.context |
       .pack == $stored.snapshot.pack and .snapshot_sha256 == $stored.snapshot_sha256
     ' <<< "$MCP_RESPONSE" >/dev/null; then
-      echo "Agent v4 MCP smoke: $label upgrade preview lacks fresh consent or exact binding" >&2
+      echo "Agent v4 MCP smoke: $label export preview lacks fresh consent or exact binding" >&2
       exit 1
     fi
   fi
@@ -1252,7 +1256,7 @@ qualify_export() {
   )"
   mcp_tool_call "canisend_export_list" "$arguments"
   assert_mcp_operation "export.list"
-  if ! jq -e '.result.structuredContent.data.exports | length == 1' \
+  if ! jq -e --argjson count "$expected_count" '.result.structuredContent.data.exports | length == $count' \
     <<< "$MCP_RESPONSE" >/dev/null; then
     echo "Agent v4 MCP smoke: $label export list is incomplete" >&2
     exit 1
@@ -1465,10 +1469,25 @@ if [[ -n "$upgrade_binary" ]]; then
   "$upgrade_binary" --workspace "$restored" workspace check --json \
     | jq -e '.ok == true and .data.ok == true' >/dev/null
   echo "Agent v4 MCP smoke: restored dual-Pack upgrade and fresh guarded re-export passed"
+else
+  source "$script_dir/lib/mcp_revision.sh"
+  qualify_revisions
 fi
 
-jq -n --slurpfile generic "$smoke_root/generic-lifecycle-final.json" \
-  --slurpfile academic "$smoke_root/academic-lifecycle-final.json" '{
+summary_inputs=("$smoke_root/generic-lifecycle-final.json" "$smoke_root/academic-lifecycle-final.json")
+if [[ -z "$upgrade_binary" ]]; then
+  summary_inputs+=("$smoke_root/revisions/generic-approved.json" "$smoke_root/revisions/academic-approved.json")
+fi
+jq -s '
+  def summaries: map(.result.structuredContent.data | {
+    application_id: .snapshot.application.id,
+    pack: .snapshot.pack,
+    revision: .snapshot.application.revision,
+    snapshot_sha256,
+    plan_state: .snapshot.plan.state,
+    deliverable_count: (.snapshot.deliverables | length)
+  });
+  {
     verification: "automated-protocol-fixture",
     human_host_acceptance: false,
     exact_reopen_and_restore: true,
@@ -1476,14 +1495,8 @@ jq -n --slurpfile generic "$smoke_root/generic-lifecycle-final.json" \
     private_candidate_reopen_and_restore: true,
     original_export_manifests_verified: true,
     scoped_export_directories_restored: false,
-    applications: ([$generic[0], $academic[0]] | map(.result.structuredContent.data | {
-      application_id: .snapshot.application.id,
-      pack: .snapshot.pack,
-      revision: .snapshot.application.revision,
-      snapshot_sha256,
-      plan_state: .snapshot.plan.state,
-      deliverable_count: (.snapshot.deliverables | length)
-    }))
-  }' > "$smoke_root/acceptance-summary.json"
+    applications: (.[:2] | summaries)
+  } + (if length == 4 then {revised_and_restored: (.[2:] | summaries)} else {} end)
+' "${summary_inputs[@]}" > "$smoke_root/acceptance-summary.json"
 
 echo "Agent v4 MCP smoke: ok (guarded dual-Pack lifecycle, exact reopen/restore, and export verification passed; automated fixture only)"

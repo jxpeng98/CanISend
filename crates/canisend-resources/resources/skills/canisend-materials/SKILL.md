@@ -118,3 +118,7 @@ Reassess old content with the required read consent, retain supported/accepted c
 the change, and route new facts through Evidence confirmation. Materials stay stale until
 updated and reviewed again; old exports remain historical. Hand current references and
 remaining gaps to [Review/export](../canisend-review-export/SKILL.md).
+
+Check the bound template when a correction must appear in the PDF. The academic ModernPro
+cover letter renders section bodies without their headings. Put required wording in the
+reviewed paragraphs and verify it in the output within the granted read scope.

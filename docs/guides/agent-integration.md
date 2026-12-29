@@ -363,6 +363,29 @@ The canonical task model, operation registry, seven schemas, two examples, host 
 ship in the Agent v4 export pack. The Codex pack has 22 files; Claude and generic-host packs have
 17 because OpenAI UI metadata is Codex-specific.
 
+## Revise an exported application
+
+Read `canisend_application_show` first. Keep the exact Application and Pack binding.
+Use the preview/commit pairs above, with the current revision for each new preview.
+
+1. For an interpretation change use `requirement_revise`. To replace pasted text linked
+   exclusively to this Application, use `source_revise` with the current Source reference,
+   replacement text and a map from **every** linked Requirement ID to its replacement
+   fields and UTF-8 byte spans. Shared, file and URL Sources and changing the set of
+   Requirement IDs are outside this route. An `unchanged` preview needs no commit.
+2. Revisit proposed Requirements. If the Plan is stale, reassess fit, propose a replacement
+   with the existing material kinds and counts, then confirm it before revising materials.
+3. Use `deliverable_revise` for each stale ID, keeping supported Evidence references.
+   For a CV and letter, take the revision returned by the first edit into the second.
+   Inspect the entire current set with private-read consent before a new review disposition.
+4. Request fresh export consent for a new directory. Verify the manifest and files with
+   `export_show` against the approved snapshot. Retain earlier directories as history.
+
+After a lost response, restart or conflict, read the Application again. Compare the Source
+revision and digest, Requirement states and downstream references. If delivery may have
+finished, list and verify exports too. Preview only work still outstanding. Never reuse a
+token from an earlier connection.
+
 ## User-only boundaries
 
 An Agent may propose Requirements, Evidence relationships, Plans, Deliverables, and review

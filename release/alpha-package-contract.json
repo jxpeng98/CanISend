@@ -20,7 +20,7 @@
     "resource_manifest": {
       "entry_count": 94,
       "path": "crates/canisend-resources/resources/manifest.json",
-      "sha256": "2c1ea26691c9def376495ae9da0c9f89c53734a5ae5eb54326674f462a5aab9c"
+      "sha256": "b8e4507f61d539048ce732cafe6b00c37c8bbd06f77faddc07f24b5099d146eb"
     },
     "workflow_pack_format": "canisend.workflow-pack/v1",
     "workflow_packs": [

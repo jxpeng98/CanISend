@@ -92,6 +92,18 @@ Creating drafts, changing evidence links, approving and producing exports use th
 existing files. `--confirm-private-read` authorizes only the requested local read.
 Revision checks reject stale writes; take `N` from the current `app show` result.
 
+### Correct an exported application
+
+Run `canisend app show -a ID --json` and keep the same application and Pack. Compare
+`requirement list`, `plan show` and `deliverable list` for that ID after a correction or
+interrupted response. Resume the [guarded revision steps](agent-integration.md#revise-an-exported-application)
+at the first proposed requirement or stale item. If all documents are current, check
+review and export status before requesting another write.
+
+`export show` verifies the files in a directory, including historical exports. Compare
+the manifest's `application_revision`, `snapshot_sha256` and `pack` with the approved
+`app show` result before treating a verified directory as current.
+
 ## Local workers
 
 These commands coordinate draft work inside a workspace. `submit` saves a local worker result.

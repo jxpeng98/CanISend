@@ -31,7 +31,16 @@ are clarified. A hold decision yields a concrete gap-resolution plan, not permis
 If the user has no prepared materials, route to Workspace's Profile interview first.
 They can build reusable user-owned drafts before selecting an opportunity or Application.
 Resume those drafts and canonical imports rather than starting a second interview.
-An input correction invalidates affected downstream work; retain unaffected work and history.
+When correcting an exported Application, keep its ID and exact Pack. After a lost reply or
+conflicting edit, read the current snapshot first. Discard obsolete previews and resume
+at the first unmet step. An unchanged correction needs no commit.
+
+1. Route corrected text or interpretation to Intake. Revisit proposed Requirements only.
+2. Have Materials rebuild and confirm a stale Plan, then revise each stale document by ID.
+   Use the latest Application revision after each commit. Preserve unaffected Evidence.
+3. Have Review/export inspect the complete current set and obtain a new disposition.
+   Request fresh export consent for a new destination. Verify the manifest against the
+   approved revision and snapshot digest. Keep earlier exports as history.
 
 For a material set, the Host can use an available local worker to draft candidate text or
 check coverage while the lead agent reconciles claims across documents. Give workers only
