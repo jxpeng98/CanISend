@@ -924,6 +924,26 @@ fn workspace_v4_holds_generic_and_academic_applications_together() {
         "org.canisend.academic-job"
     );
     assert_eq!(shown["next_actions"][0]["action"], "requirement.list");
+    let list = run(&["-w", workspace.text(), "app", "list", "--text"]);
+    assert!(list.status.success());
+    assert!(
+        String::from_utf8(list.stdout)
+            .unwrap()
+            .contains(&format!("canisend app show -a {academic_id}"))
+    );
+    let progress = run(&[
+        "-w",
+        workspace.text(),
+        "app",
+        "show",
+        "-a",
+        academic_id,
+        "--text",
+    ]);
+    assert!(progress.status.success());
+    let text = String::from_utf8(progress.stdout).unwrap();
+    assert!(text.contains(&format!("canisend requirement list -a {academic_id}")));
+    assert!(!text.contains("requirement.list"));
     let pack = run_json(&[
         "--workspace",
         workspace.text(),
@@ -1485,6 +1505,48 @@ fn local_task_handoff_preserves_application_and_requires_private_read() {
         "--json",
     ]);
     assert!(!replay.status.success());
+}
+
+#[test]
+fn workspace_welcome_gives_one_connection_route_and_a_usable_first_request() {
+    for host in ["codex", "claude", "antigravity", "generic"] {
+        let workspace = TestDirectory::new(&format!("welcome {host}"));
+        let root = workspace.text();
+        let result = run(&["-w", root, "ws", "init", "--host", host, "--text"]);
+        assert!(result.status.success());
+        let welcome = String::from_utf8(result.stdout).unwrap();
+        let status = run_json(&["-w", root, "host", "status", "--host", host]);
+        let mcp = &status["data"]["mcp"];
+        let first_request = welcome
+            .lines()
+            .position(|line| line.starts_with("Use CanISend"))
+            .expect("copyable request before technical details");
+        assert!(first_request < 5);
+        let prompt = welcome.lines().nth(first_request).unwrap();
+        let guide = fs::read_to_string(workspace.path().join("README.md")).unwrap();
+        assert!(guide.contains(prompt));
+        assert!(welcome.contains("No permissions granted"));
+        assert!(welcome.contains(mcp["verification_command"].as_str().unwrap()));
+        let snippet = mcp["configuration_snippet"].as_str().unwrap().trim();
+        if let Some(command) = mcp["registration_command"].as_str() {
+            assert!(welcome.contains(command));
+            assert!(!welcome.contains(snippet));
+        } else {
+            assert!(welcome.contains(mcp["configuration_target"].as_str().unwrap()));
+            assert!(welcome.contains(snippet));
+        }
+        assert!(
+            !workspace
+                .path()
+                .join(mcp["configuration_target"].as_str().unwrap())
+                .exists()
+        );
+        let listed = run_json(&["-w", root, "app", "list"]);
+        assert_eq!(listed["data"], serde_json::json!([]));
+        let empty = run(&["-w", root, "app", "list", "--text"]);
+        assert!(empty.status.success());
+        assert!(String::from_utf8(empty.stdout).unwrap().contains(prompt));
+    }
 }
 
 #[test]

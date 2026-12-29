@@ -32,9 +32,11 @@ canisend -w ./applications requirement list -a APPLICATION_ID --json
 canisend -w ./applications app create --pack org.canisend.generic-application -f request.json
 ```
 
-Setup prints an MCP registration command: run it, open the workspace in your Host, then
-reconnect. For Claude Code, use `--host claude`. See the [walkthrough](quick-start.md)
-for a complete application request file.
+With the current source build, `ws init --host HOST --text` gives a sample request and
+the Host's registration command or configuration. Open the workspace, follow the printed
+connection instructions for managed operations and reconnect. `host status --host HOST`
+shows full setup and permission details. See the [walkthrough](quick-start.md) for example
+requests and the optional CLI workflow.
 
 ## Workspace and Host
 

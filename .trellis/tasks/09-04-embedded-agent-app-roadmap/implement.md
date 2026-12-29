@@ -2119,3 +2119,25 @@ On a disposable Application, correct pasted text after export, reconnect, review
 academic documents and compare the new and prior outputs. Only the human operator may
 answer real forms. No submission, remote CI, package qualification or publication is
 claimed by these local checks.
+
+### First request and resumption for different application materials
+
+2026-12-29. Compare `2fd3fcd9` with the local changes using one new disposable directory
+per Host per build and `canisend -w DIR ws init --host HOST --text`. The initial regression
+failed on the missing example request. The final CLI shows it on line four and offers one
+connection method. Output lines changed from 21 to 10 for Codex, 29 to 10 for Claude,
+27 to 23 for Antigravity and 28 to 24 for generic. The latter two retain their configuration
+snippets. Full guidance remains in Host status. The Workflow Skill starts with the desired
+result and available inputs, covering a brief alone, standalone drafting, feedback, a
+Profile interview and a managed application. It retains explicit Pack selection and consent.
+
+Local macOS ARM64 checks passed with 19 CLI contract cases, 9 MCP protocol cases,
+19 resource cases, two neutral workspace tests and the academic package and five-family
+generic example tests. The documented quick start, Host lifecycle, dual-Pack revision smoke
+with read-only next steps, installed Skill validation, Typst guidance sync, formatting and
+affected-crate Clippy and `xtask source check` passed. The macOS test linker warned about
+the size of the unwind table. Both suggested export commands returned both revisions.
+Upgrading each baseline workspace refreshed the Workflow Skill
+without replacing its original README. No live Host was configured. The line counts measure
+CLI output only. A real Host trial still needs to observe whether a newcomer gets the
+requested file set without repeating facts or making unnecessary choices.

@@ -61,34 +61,31 @@ for checksum commands, platform selection and signing information.
 
 ## Start with Codex or Claude Code
 
-Use a private directory for your applications. These commands work with both download channels:
+Create a private folder and install the built-in Skills with the current testing CLI.
 
 ```sh
-canisend --workspace ./applications workspace init --json
-canisend --workspace ./applications host setup --host codex
+canisend -w ./applications ws init --host codex
 ```
 
-For Claude Code, replace `--host codex` with `--host claude`.
-**Run the MCP registration command printed by setup**, then open `./applications` in your Host
-and reconnect to load the CanISend tools. Setup installs Skills; registration connects the tools.
-The desktop App is optional. See [Agent integration](docs/guides/agent-integration.md) if needed.
+Use `--host claude` for Claude Code. Open `./applications` in your Host. For managed
+review and local export, run the printed MCP command from that folder and reconnect.
+If your older binary lacks `init --host`, run `workspace init` and then
+`host setup --host codex` with the same `--workspace ./applications`.
 
-**For a CV on its own**, open the workspace in your Agent, supply your notes or existing CV
-and ask: “Make a one-page CV from these notes. Save an editable draft and a PDF.”
-The development source supports this shortcut with Codex, Claude Code, Google Antigravity
-(`--host antigravity`) and generic local Hosts. See the [CV quick start](docs/guides/quick-start.md#start-with-just-a-cv)
-for the one-command setup and PDF requirements.
+**Share the brief and whatever records you have.** Start with one request in your language.
 
-Provide the opportunity text and your relevant records, then ask:
+> Use CanISend to prepare the documents in this brief from my notes. Flag missing facts and show me the drafts.
 
-> Use CanISend to prepare my application for this opportunity. Identify the requirements and
-> missing evidence, draft the requested documents using my records, review them, and export
-> PDFs in this workspace. Ask me for missing facts and required approvals. Show me the final
-> files and any unresolved gaps.
+| If you want… | Try asking… |
+| --- | --- |
+| A checklist | “I only have the posting. Which documents and examples should I gather?” |
+| One document | “Turn these notes into a one-page CV for a research role.” |
+| A complete application | “Check the grant call, draft the narrative and budget note, review them together and ask before exporting PDFs.” |
+| A revision | “Continue my fellowship application. Update the statement for the new word limit and keep the original export.” |
 
-For academic jobs, include the advert and your CV or profile records. You should receive a
-requirements summary, supported drafts, and local files to review and submit yourself.
-Return to the same workspace to continue or revise an application.
+You can request feedback alone or ask to build a profile through conversation. Return
+to the same folder to continue. See the [quick start](docs/guides/quick-start.md) for
+examples, other Hosts and [standalone PDF requirements](docs/guides/quick-start.md#start-with-just-a-cv).
 
 CanISend never logs in, uploads or submits applications. Workspace data stays local; material
 you share with an AI Host is subject to that Host's data settings.

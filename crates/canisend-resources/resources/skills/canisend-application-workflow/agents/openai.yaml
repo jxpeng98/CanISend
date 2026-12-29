@@ -1,4 +1,4 @@
 interface:
-  display_name: "CanISend Application Workflow"
-  short_description: "Prepare or resume an entire evidence-bound application"
-  default_prompt: "Use $canisend-application-workflow to continue this application from its current stage through reviewed local materials."
+  display_name: "Prepare an application"
+  short_description: "Turn a brief and your records into a set of tailored drafts"
+  default_prompt: "Use $canisend-application-workflow to check what this brief asks for, identify missing facts and prepare the requested drafts from my records."

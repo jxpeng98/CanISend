@@ -74,6 +74,16 @@ revise_pasted_source() {
   revision_step source.revise "$replacement"
 }
 
+# A returning user should see one relevant read without consenting to private content.
+check_resume_hint() {
+  local id="$1" action="$2"
+  "$binary" --workspace "$workspace" app show -a "$id" --json |
+    revision_assert "resume via $action" --arg action "$action" --argjson snapshot "$revision_snapshot" '
+      .ok and .data.snapshot == $snapshot and [.next_actions[].action] == [$action]
+      and (.required_consents | length) == 0
+    '
+}
+
 resume_revision() {
   local label="$1" plan="$2" drafts="$3" original id show revision_snapshot draft final edits remaining
   original="$smoke_root/$label-lifecycle-final.json"
@@ -95,13 +105,16 @@ resume_revision() {
     and (.deliverables | map({id,content,evidence_inputs}) | sort_by(.id)) ==
         ($old.deliverables | map({id,content,evidence_inputs}) | sort_by(.id))
   ' <<< "$revision_snapshot"
+  check_resume_hint "$id" requirement.list
   remaining="$(jq -r 'length' <<< "$drafts")"
   reject_premature_delivery "$remaining"
   revision_step requirement.confirm "$(jq -c '
     {decisions: [.requirements[] | {requirement_id:.id, decision:"confirm"}]}
   ' <<< "$revision_snapshot")"
+  check_resume_hint "$id" plan.show
   revision_step plan.propose "$(jq -nc --argjson plan "$plan" '{decision:"proceed", deliverables:$plan}')"
   revision_step plan.confirm '{}'
+  check_resume_hint "$id" deliverable.list
   # The academic letter renders paragraph bodies without section headings.
   edits="$(jq -ec --argjson current "$revision_snapshot" '
     .[] | .kind as $kind |
@@ -110,6 +123,7 @@ resume_revision() {
   ' <<< "$drafts")"
   while IFS= read -r draft; do
     revision_step deliverable.revise "$draft"
+    check_resume_hint "$id" deliverable.list
     remaining=$((remaining - 1))
     reject_premature_delivery "$remaining"
   done <<< "$edits"
@@ -136,6 +150,7 @@ resume_revision() {
       .id == $new.id and .kind == $new.kind and .evidence_inputs == $new.evidence_inputs
       and .content.sha256 != $new.content.sha256))
   ' "$final"
+  check_resume_hint "$id" export.list
   qualify_export "$label-revised" "$id" "$smoke_root/revisions" "$final" 2
   revision_assert "$label new PDF bindings" --argjson approved "$revision_snapshot" --slurpfile prior "$smoke_root/$label-export-final.json" '
     .result.structuredContent.data.manifest.documents as $docs |
