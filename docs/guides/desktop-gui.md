@@ -1,22 +1,16 @@
 # CanISend desktop GUI
 
-The macOS-first desktop interface uses Svelte 5 inside a Tauri 2 WebView. Post-Alpha.6 `main`
-operates clean neutral Workspace v4 through the same Rust application facade as the standalone
-`canisend` CLI and MCP adapter. Each Application owns its exact Pack binding, so academic and
-generic Applications coexist in one Workspace without a Workspace mode. The first-party
-`org.canisend.academic-job` and `org.canisend.generic-application` Packs are equal reference Packs
-at that boundary. The frontend never parses CLI output or reads `.canisend` internals.
+This guide covers the existing Apple Silicon desktop interface. Desktop development and
+full native qualification are paused. Start with the [CLI quick start](quick-start.md)
+for the active workflow. See the [release record](../../RELEASE.md#current-state) for
+qualified downloads. Local previews have their own build identity.
 
-The latest publicly qualified checkpoint is
-[`v1.0.0-alpha.9`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-alpha.9), built from
-`4876c5669b7ae48ca053b5e06e0005419d2051f6`. Later `main` changes and local design previews are
-not part of those published bytes. Workspace v3 remains an Alpha.6 historical contract; the App
-does not silently upgrade it through clean Workspace v4 setup.
-
-The clean-v4 public CLI has 31 exact leaves. Its MCP adapter exposes 36 operations:
-26 read/preview operations and ten single-use guarded commits, including canonical review and
-local-only export. Alpha.9 passed packaged native, accessibility, lifecycle, and public-byte
-qualification; later changed bytes require a new exact candidate.
+The Svelte 5 interface runs in a Tauri 2 WebView. It accesses a neutral Workspace v4 through
+the same Rust application facade as the CLI and MCP adapter. The frontend never parses CLI
+output or reads `.canisend` internals. Each Application binds its own Pack, so
+`org.canisend.academic-job` and `org.canisend.generic-application` can coexist.
+Workspace v3 remains a historical contract. See [upgrade and rollback](upgrade-and-rollback.md)
+before opening older work.
 
 ## Build and launch on Apple Silicon
 
@@ -84,10 +78,8 @@ The generated receipt uses `canisend.macos-design-preview/v1`, records the sourc
 worktree state, and fixes `publication_allowed` to `false`. This preview is not Developer ID signed
 or notarized and must not be distributed or substituted for native release qualification.
 
-The native arm64 application opens one window. Workspace creation and selection are neutral; the
-Applications collection selects Pack context per Application. The established academic reference
-journey remains available while the clean v4 surface replaces its remaining compatibility-era
-commands before Alpha.7 qualification.
+The native arm64 application opens one window. Select the relevant Application to see
+its Pack-specific requirements and materials.
 
 ## First run
 

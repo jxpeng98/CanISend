@@ -5,6 +5,18 @@ consent, review, export, recovery and audit; declarative workflow Packs supply d
 vocabulary and templates. Academic jobs are one reference Pack. CLI delivery is current;
 GUI work and full native release qualification remain paused.
 
+## Development decisions
+
+Use the relevant repository skill when a choice is open. Routine edits can go straight
+to the owning code or document. These skills are independent of the Agent Skills
+installed in an applicant's Workspace.
+
+| Question | Repository skill |
+| --- | --- |
+| Which rule or layer owns this decision? | [$design-principles](.agents/skills/design-principles/SKILL.md) |
+| What outcome would count as success? | [$project-goals](.agents/skills/project-goals/SKILL.md) |
+| Does a proposed change improve that outcome? | [$empirical-research](.agents/skills/empirical-research/SKILL.md) |
+
 ## Working here
 
 - Follow the user's authorized outcome. Reuse the current branch and existing plan;

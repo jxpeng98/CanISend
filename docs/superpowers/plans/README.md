@@ -2,8 +2,6 @@
 
 **Status:** Navigational index — not a stage or release authority
 
-**Last reviewed:** 2026-09-06
-
 This registry prevents completed, historical, and supporting plans from competing with the current
 generic framework 1.0 delivery authority. File paths are preserved because release tooling,
 evidence notes, and historical reviews link to them.
@@ -34,8 +32,7 @@ by the parent roadmap.
 
 | Plan | Parent milestone | Remaining boundary |
 |---|---|---|
-| [Stage closeout and CLI-first baseline](../../../.trellis/tasks/09-04-embedded-agent-app-roadmap/implement.md#cli-first-closeout-and-lf-c01) | LF-C01 | Reconcile prior source and main, verify CLI boundaries and select LF-C02 |
-
+| [Iterative Application changes](../../../.trellis/tasks/09-04-embedded-agent-app-roadmap/implement.md#iterative-application-changes-execution-plan--2026-09-07) | [CLI-first delivery](2026-07-25-1.0-release-roadmap.md#33-approved-cli-first-delivery-sequence) | Verify revision, recovery and fresh export for both Packs. Track real Host acceptance separately. |
 | [Cross-platform desktop size optimization](../../performance/cross-platform-desktop-size-optimization-plan.md) | M3 | Native candidate qualification; no support expansion |
 | [Post-template size optimization](../../performance/post-template-upgrade-size-optimization-plan.md) | M3 | Bounded profile and native qualification |
 | [Typst template and final preview](../../architecture/typst-template-preview-execution-plan.md) | M3 | Exact native preview/export evidence |
@@ -44,6 +41,7 @@ by the parent roadmap.
 
 | Plan | Result |
 |---|---|
+| [CLI-first baseline](../../../.trellis/tasks/09-04-embedded-agent-app-roadmap/implement.md#cli-first-closeout-and-lf-c01) | LF-C01 complete in PR #226. The roadmap tracks subsequent Host and distribution checks. |
 | [Stage 4A–4B](2026-07-26-stage-4a-4b-execution-plan.md) | Application boundary, recovery, and workflow control |
 | [Stage 4C–4F](2026-07-26-stage-4c-4f-execution-plan.md) | Original complete ordinary-operation parity |
 | [Release-pipeline optimization](2026-07-26-release-pipeline-optimization-roadmap.md) | Build-once candidate promotion and release evidence |

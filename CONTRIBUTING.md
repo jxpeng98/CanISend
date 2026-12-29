@@ -57,16 +57,25 @@ change keeps one positive and one negative regression at the lowest owning layer
 
 ## Architecture
 
-- Keep dependencies pointed inward according to ADR-RN-0002.
-- Put public versioned JSON types in `canisend-contracts`.
-- Keep domain rules and port traits in `canisend-core`.
-- Keep SQLite/blob details in `canisend-store`.
-- Keep HTTP, parsers, providers, and rendering in `canisend-io`.
-- Do not let agent hosts write `.canisend/` internal state.
-- Do not add a Python runtime or test dependency.
+Start with the [product journey](PRODUCT.md#primary-experience). Find the owning crate
+in the [engineering guide](.trellis/spec/backend/directory-structure.md) and check its
+[allowed dependencies](docs/architecture/rust-native/workspace-dependency-policy-v1.json).
+Keep Host writes behind the application facade. New dependencies need a documented
+purpose, a compatible license and evidence that they preserve the standalone runtime.
+Keep Python out of the product runtime and tests.
 
-New dependencies require a documented purpose, compatible license, and evidence that they do not introduce an
-unplanned end-user runtime.
+### Checking a proposed improvement
+
+The [repository skills](AGENTS.md#development-decisions) are optional aids for contributors.
+Open their Markdown directly in a client without skill discovery. To evaluate changes to
+these skills, try the prompts independently and check the decisions against the evidence.
+
+| Prompt | What a useful answer demonstrates |
+| --- | --- |
+| Can the managed renderer fetch a missing font? | Cites the offline rendering decision and distinguishes standalone Typst authoring. |
+| How can we tell if our PDF fix worked? | Checks extracted text, the page of a missing glyph and the absence of private text in diagnostics. |
+| Could we replace the glyph check with a scan of all source characters? | Tests a visible and an unused occurrence of the same character. Reports any false rejection separately from timing. |
+| Correct a typo in my standalone CV. | Makes the scoped edit without a project review or any product approval. |
 
 ## Changes and tracking
 
@@ -78,15 +87,10 @@ PRs are not routine development gates. Use one when external review is requested
 integration requires it, grouping a coherent milestone. Local commits and merges do not imply a push,
 remote CI success or release qualification. Preserve existing remote protections.
 
-Update the existing roadmap/checklist once at a milestone with actual checks and the next step;
-do not create separate task, branch, PR or bookkeeping commits for each small change.
-
-## Project control
-
-Use [AGENTS.md](AGENTS.md), the [project control guide](.trellis/spec/guides/project-control.md),
-and the existing plan for the current outcome. Record the scope, acceptance, smallest validation,
-and next step once. Add a separate design only when an unresolved contract needs it; do not create
-parallel task records, repeated approval rounds, or journal-only commits for routine work.
+Follow [project control](.trellis/spec/guides/project-control.md) and the
+[existing plan](docs/superpowers/plans/README.md). Record scope, acceptance, actual
+checks and the next step once per milestone. Add a separate design only when an
+unresolved contract needs one.
 
 The owner requested removing project-local Trellis adapters on 2026-09-04;
 the 2026-09-10 audit removed the remaining tracked Claude integration. Existing plans,

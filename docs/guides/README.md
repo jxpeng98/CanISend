@@ -1,33 +1,36 @@
 # CanISend user guides
 
-CanISend is a local-first framework with two exact-bound built-in workflow Packs:
+Use your own records to prepare an application, review the evidence behind it and export
+files locally. CanISend never logs in to a portal, uploads files or submits an
+Application for you.
 
-- `org.canisend.generic-application` is the domain-neutral reference Pack.
-- `org.canisend.academic-job` is the academic-job reference Pack.
+## Get started
 
-The latest publicly qualified checkpoint is
-[`v1.0.0-alpha.9`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-alpha.9). Later `main`
-changes are not part of those published bytes. Always compare `canisend version --json` with the
-release manifest before following a source-only command.
+1. [Choose an installation](installation.md). Run `canisend version` and `canisend doctor`.
+   Registry packages and GitHub downloads can differ. Check the [release record](../../RELEASE.md#current-state)
+   for your channel and [verify a native download](release-verification.md) against its own release.
+2. [Create a private Workspace](quick-start.md#1-verify-the-binary-and-initialize-once).
+   Academic and generic Applications can share it. Each keeps its own Pack version,
+   digest, source associations and revision history.
+3. [Install the Workspace Skills](agent-integration.md#install-the-v4-host-resources),
+   [connect an Agent](agent-integration.md#connect-the-mcp-adapter) and review its
+   [permissions](privacy-and-consent.md) before sharing private material.
 
-Initialize one neutral Workspace v4, then choose a Pack for each Application. Academic and generic
-Applications may coexist in that Workspace; each Application keeps its own exact Pack identity,
-digest, revisions, and associations.
+## Find your next step
 
-Start here:
+| I want to… | Guide |
+| --- | --- |
+| Prepare a CV without a posting | [Start with a CV](quick-start.md#start-with-just-a-cv) or [edit a standalone Typst file](typst-templates.md) |
+| Tailor a résumé or cover letter | [Industry application example](quick-start.md#apply-for-an-industry-role) |
+| Prepare a grant or other proposal | [Generic Application](quick-start.md#2-create-a-generic-application) |
+| Apply for an academic position | [Academic Application](quick-start.md#3-create-an-academic-application-in-the-same-workspace) |
+| Build a profile from scratch | [Profile interview](agent-integration.md#build-a-profile-from-conversation) |
+| Review and export | [Guarded workflow](quick-start.md#6-continue-through-one-guarded-mcp-session) |
+| Protect or move my work | [Back up and restore](backup-and-recovery.md) · [Upgrade, roll back or uninstall](upgrade-and-rollback.md) |
+| Diagnose a problem | [Troubleshooting](troubleshooting.md) · [Known limitations](known-limitations.md) |
 
-1. [Install the native binary](installation.md).
-2. [Verify checksums, provenance, and release contents](release-verification.md).
-3. [Create Pack-bound Applications and complete the quick start](quick-start.md).
-4. [Connect Codex, Claude, or another Agent host](agent-integration.md).
-5. [Understand privacy and consent boundaries](privacy-and-consent.md).
-6. [Back up and restore the neutral Workspace](backup-and-recovery.md).
-7. [Upgrade, migrate, roll back, or uninstall safely](upgrade-and-rollback.md).
-8. [Review current product and distribution limits](known-limitations.md).
-9. [Diagnose common failures](troubleshooting.md).
-10. [Try the macOS-first desktop GUI](desktop-gui.md).
+## Reference
 
-The active machine contract is [Agent v4](../contracts/agent-v4.md) for both built-in Packs. Earlier
-Agent protocols and compatibility surfaces are historical and unsupported by Alpha.7 and later.
-Security assumptions are in the [threat model](../security/threat-model.md). CanISend prepares and
-exports local material; it never logs in, uploads, or submits an Application.
+- [CLI commands](cli-reference.md) and the [Agent v4 contract](../contracts/agent-v4.md)
+- [Security assumptions](../security/threat-model.md)
+- [Existing desktop interface](desktop-gui.md) — desktop development is paused

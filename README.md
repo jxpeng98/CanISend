@@ -141,9 +141,9 @@ The latest publicly qualified checkpoint is `v1.0.0-beta.1`; npm testing release
 separate channel. CLI development is active; GUI work and full native qualification are paused.
 See [release status](RELEASE.md) for exact versions, artifacts and remaining gates.
 
-## More
+## Guides and support
 
-- [CLI command reference](docs/guides/cli-reference.md) · [Walkthrough](docs/guides/quick-start.md) · [Troubleshooting](docs/guides/troubleshooting.md)
+- [Find a guide by task](docs/guides/README.md) · [CLI commands](docs/guides/cli-reference.md) · [Troubleshooting](docs/guides/troubleshooting.md)
 - [Privacy and consent](docs/guides/privacy-and-consent.md) · [Backup and recovery](docs/guides/backup-and-recovery.md)
 - [Known limitations](docs/guides/known-limitations.md) · [Report a problem](https://github.com/jxpeng98/CanISend/issues)
 - [Contributing](CONTRIBUTING.md) · [1.0 roadmap](docs/superpowers/plans/2026-07-25-1.0-release-roadmap.md)

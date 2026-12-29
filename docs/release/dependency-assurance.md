@@ -82,14 +82,15 @@ and sources against RustSec revision `9af89d8dc6de67777f9d58b78106c8add835ea2b`.
 It reported zero errors, no advisory warnings, 50 duplicate-version warnings and two
 unused license allowances. A separate Linux ARM64 scan also passed.
 
-| Reviewed scope | Active exceptions | Boundary |
+| Reviewed scope | Exceptions at review | Boundary |
 | --- | ---: | --- |
 | CLI rendering and bundled assets | 8 | Two quick-xml advisories, two font libraries, bincode, paste and two YAML libraries. The new Han font is embedded and hash-checked. |
 | CLI time handling | 1 | chrono is used by feed-rs, rmcp and Typst. Feed timestamps can come from outside the application. |
 | Desktop only | 6 | Five rust-unic libraries support checked-in URL patterns. proc-macro-error runs at compile time on the Linux GUI path. |
 
-The next exception review is due 2026-12-15, with hard expiry on 2026-12-16.
-This graph review retains the existing owner authorization window.
+The review deadline was 2026-12-15. All 15 exceptions expired on 2026-12-16.
+The graph review above did not extend owner authorization. Check the
+[machine record](../../release/dependency-advisory-exceptions.json) for subsequent decisions.
 
 ## Vulnerability boundary
 
