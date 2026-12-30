@@ -1254,6 +1254,76 @@
         "xtask/src/main.rs"
       ],
       "reason": "Replace the yanked dependency for Beta.15, remove withdrawn advisory exceptions and cover Linux ARM64 in dependency assurance."
+    },
+    {
+      "class": "release-evidence",
+      "commit": "6c26b0a59e9fb08529c30f03b924d9e059796181",
+      "paths": [
+        ".agents/skills/design-principles/SKILL.md",
+        ".agents/skills/empirical-research/SKILL.md",
+        ".agents/skills/project-goals/SKILL.md",
+        ".trellis/spec/guides/project-control.md",
+        "AGENTS.md"
+      ],
+      "reason": "Document how repository checks, user acceptance and registry evidence are distinguished for the CLI testing release."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "2fd3fcd9bc1f5eba6f18c94f20c4bc1349fa1554",
+      "paths": [
+        "crates/canisend-app/src/approval.rs",
+        "crates/canisend-cli/tests/mcp_protocol.rs",
+        "crates/canisend-resources/resources/manifest.json",
+        "crates/canisend-resources/resources/skills/canisend-application-workflow/SKILL.md",
+        "crates/canisend-resources/resources/skills/canisend-materials/SKILL.md",
+        "release/alpha-package-contract.json",
+        "scripts/lib/mcp_revision.sh",
+        "scripts/smoke_agent_v4_mcp.sh"
+      ],
+      "reason": "Resolve stale approval recovery and verify revised content, restart and fresh exports for both Packs."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "16bfa6aac5341bb15275b2090eaec420b1efdf15",
+      "paths": [
+        "crates/canisend-cli/src/lib.rs",
+        "crates/canisend-cli/tests/binary_contract.rs",
+        "crates/canisend-resources/resources/README.md",
+        "crates/canisend-resources/resources/manifest.json",
+        "crates/canisend-resources/resources/skills/canisend-application-workflow/SKILL.md",
+        "crates/canisend-resources/resources/skills/canisend-application-workflow/agents/openai.yaml",
+        "release/alpha-package-contract.json",
+        "scripts/lib/mcp_revision.sh"
+      ],
+      "reason": "Correct missing intake and resume instructions in the CLI and shipped Workflow Skill, including the matching resource contract."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "05a9e8005ba79a8645cf8667f8c53002c34920d6",
+      "paths": [
+        "crates/canisend-app/src/agent.rs",
+        "crates/canisend-app/src/application_flow_v3.rs",
+        "crates/canisend-app/src/application_resources_v4.rs",
+        "crates/canisend-app/src/error.rs",
+        "crates/canisend-cli/src/document_text.rs",
+        "crates/canisend-cli/src/lib.rs",
+        "crates/canisend-cli/src/local_task.rs",
+        "crates/canisend-cli/tests/binary_contract.rs",
+        "scripts/lib/mcp_revision.sh"
+      ],
+      "reason": "Prevent a relative Host registration from reopening another workspace and distinguish superseded plans and exports during review."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "45cddcdd59efea4a6f8c86b283368771f7e4b5be",
+      "paths": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "crates/canisend-io/src/remote.rs",
+        "fuzz/Cargo.lock",
+        "release/dependency-advisory-exceptions.json"
+      ],
+      "reason": "Patch RUSTSEC-2026-0736 on HTML import, replace the yanked desktop dependency and recheck the six-target lock graph for Beta.15."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
