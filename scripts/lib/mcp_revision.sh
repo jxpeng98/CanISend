@@ -97,6 +97,8 @@ check_revision_text() {
   bodies="$("$binary" -w "$workspace" review show -a "$id" --confirm-private-read --json |
     jq -er '.data.deliverables[] | .content | fromjson | .sections[].body.text')"
   while IFS= read -r body; do
+    # Native Windows jq terminates each output line with CRLF. read strips only LF.
+    body="${body%$'\r'}"
     if [[ "$review" != *"$body"* ]]; then
       echo "Agent v4 MCP smoke: $label review omitted draft text" >&2
       exit 1
