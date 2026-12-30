@@ -2,9 +2,10 @@
 
 ## Current state
 
-- Checked-in source: `1.0.0-beta.15`, an unpublished local CLI candidate.
-- [Beta.14](#beta14-registry-publication) remains the verified registry release on npm `next`,
-  Cargo and PyPI. The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
+- Checked-in source: `1.0.0-beta.15`.
+- [Beta.15](#beta15-registry-publication) is available on npm `next` and PyPI for
+  macOS ARM64 and Linux GNU x86_64/arm64.
+- [Beta.14](#beta14-registry-publication) remains the last verified Cargo release.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.
@@ -215,7 +216,31 @@ qualification, the consented cohort and full signed native qualification remain 
 human trial is prepared separately under `dist/beta12-host-acceptance/`; no user observation is
 marked passed. Formal RC and Stable gates are unchanged.
 
-## Beta.15 local candidate
+## Beta.15 registry publication
+
+[Registry run 52655540895](https://github.com/jxpeng98/CanISend/actions/runs/52655540895)
+published npm and PyPI packages on 2026-12-30 from protected commit
+`96660aa3d2dd969b781e9fb090617a26ca905dcc`. The [source suite](https://github.com/jxpeng98/CanISend/actions/runs/52655492193)
+and [dependency checks](https://github.com/jxpeng98/CanISend/actions/runs/52655492192)
+passed. The registry run was only partially successful.
+
+- npm `canisend@1.0.0-beta.15` is on `next`. The `latest` tag remained on Beta.3.
+  The first CI installation encountered a cached 404 after the tag appeared.
+  The public tarball subsequently matched the retained candidate byte for byte.
+  A fresh macOS ARM64 registry installation passed signature and attestation checks.
+- PyPI published three wheels at `1.0.0b15`. All three matched the retained candidates
+  and registry digests. Fresh installation checks passed on all three targets.
+- The [Cargo upload](https://github.com/jxpeng98/CanISend/actions/runs/52655540895/job/162950965702)
+  received an authentication rejection on the first crate. None of the eight crates
+  appeared in the public index. Verify the index again and retry only the Cargo job
+  from the same commit after restoring publisher access.
+
+| Public file | SHA-256 |
+| --- | --- |
+| `canisend-1.0.0-beta.15.tgz` | `719ebb423fd76343bfefab5428a0993d9fbfeca9f11976ced11e98e30ea3720c` |
+| `canisend-1.0.0b15-py3-none-macosx_11_0_arm64.whl` | `9df9c1d4a9a7a90ccf4c7c50f126090d0114a80fcd4021c55e51b58c63259320` |
+| `canisend-1.0.0b15-py3-none-manylinux_2_35_aarch64.whl` | `9540a934f0678b9c70eaf399717ae52edd1f6dec72d8b23b82bd0413f0c697c4` |
+| `canisend-1.0.0b15-py3-none-manylinux_2_35_x86_64.whl` | `ea38b27a9511489758f4d726b74cce17360a4d1bb1e55ffdf115f4e3d85ed9bc` |
 
 This source update keeps academic Pack 1.0.4 for new Applications. Existing Applications
 retain their original Pack, templates and approval requirements. The CLI resolves that
@@ -226,10 +251,12 @@ Managed PDF rendering adds the 7,409,988-byte CanISend Han font for common Simpl
 characters and stops on a missing glyph. The external Typst guidance covers long CV lists,
 the minimum compiler version and local package verification. Template synchronization checks
 the manifest and entry file against the recorded upstream commit. See the
-[candidate notes](release/RELEASE_NOTES.md) for user actions and limits.
+[release notes](release/RELEASE_NOTES.md) for user actions and limits.
 
-There is no Beta.15 registry publication, native qualification or real-Host acceptance
-record here. The [installation guide](docs/guides/installation.md) still targets Beta.14.
+Both registry installations on macOS ARM64 passed dual-Pack revision, restart, review,
+export, backup and recovery checks. Upgrades from Beta.13 and Beta.14 preserved their
+academic Pack versions and user notes. The [installation guide](docs/guides/installation.md)
+lists the available versions by channel. Full native and participant acceptance remain open.
 
 ## Beta.14 registry publication
 
@@ -237,7 +264,7 @@ record here. The [installation guide](docs/guides/installation.md) still targets
 `bb3326bc20543a15cee40a523604db616ba1255b` on 2026-12-09. This testing release ships ModernPro CV
 2.2.0 and ModernPro cover letter 1.1.0 and upgrades serde_json to 1.0.157.
 
-- npm `canisend@1.0.0-beta.14` is on `next`; `latest` still points to Beta.3. The public tarball
+- npm `canisend@1.0.0-beta.14` was published on `next`. The public tarball
   matches the retained candidate, has a verified registry signature and provenance attestation,
   and has SHA-256 `61a1a31bbfabc3a0d62822257895a6286f6f892210640962ccd75912329b7e11`.
 - PyPI published three wheels at `1.0.0b14`. All three public files match their build

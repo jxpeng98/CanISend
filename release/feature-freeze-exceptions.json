@@ -1332,6 +1332,24 @@
         "scripts/lib/mcp_revision.sh"
       ],
       "reason": "Preserve the complete review comparison on Windows by trimming the jq record terminator."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "d8f17d572c7c532966b12000f671b9f6fdeba42b",
+      "paths": [
+        ".github/workflows/release.yml",
+        "packaging/npm/install-registry.sh",
+        "packaging/npm/pack.test.mjs"
+      ],
+      "reason": "Handle a cached npm tarball 404 after the version and next tag appear. Keep integrity and permission failures fatal and leave publication single-shot."
+    },
+    {
+      "class": "release-evidence",
+      "commit": "8e96109e9d2ca0318c995a099c0430a5ba45c12d",
+      "paths": [
+        "RELEASE.md"
+      ],
+      "reason": "Record verified npm and PyPI hashes separately from the pending Cargo upload and native qualification."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",

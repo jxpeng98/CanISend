@@ -1,7 +1,7 @@
 # CanISend 1.0.0-beta.15
 
-This local CLI candidate is unpublished. The [registry record](../RELEASE.md#beta14-registry-publication)
-identifies the packages currently available on npm `next`, Cargo and PyPI.
+See the [installation guide](../docs/guides/installation.md) for the available version
+on each channel and the [registry record](../RELEASE.md#current-state) for verification.
 
 ## Highlights
 

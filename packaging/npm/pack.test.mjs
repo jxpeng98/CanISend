@@ -6,6 +6,38 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
+test('registry installation retries only transient missing packages and stops after five minutes of sleeps', { skip: process.platform === 'win32' }, t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'canisend-npm-readback-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL('install-registry.sh', import.meta.url));
+  const calls = path.join(root, 'calls');
+  fs.writeFileSync(path.join(root, 'sleep'), '#!/bin/sh\ntest "$1" = 15\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(root, 'npm'), `#!/bin/sh
+test "$1" = install || exit 99
+echo "$@" >> "$RUNNER_TEMP/calls"
+if [ "$FAILURE" = transient ] && [ -f "$RUNNER_TEMP/retry" ]; then exit 0; fi
+touch "$RUNNER_TEMP/retry"
+if [ "$FAILURE" = transient ]; then FAILURE=E404; fi
+echo "npm error code $FAILURE" >&2
+exit 7
+`, { mode: 0o755 });
+  const install = failure => {
+    fs.writeFileSync(calls, '');
+    execFileSync('bash', [script, '1.0.0-beta.15'], {
+      env: { PATH: root + path.delimiter + process.env.PATH, RUNNER_TEMP: root, FAILURE: failure },
+      stdio: 'pipe',
+    });
+  };
+  const attempts = () => fs.readFileSync(calls, 'utf8').trim().split('\n');
+  install('transient');
+  assert.equal(attempts().length, 2);
+  for (const args of attempts()) assert.match(args, /^install --ignore-scripts .* canisend@1\.0\.0-beta\.15$/);
+  for (const code of ['EINTEGRITY', 'E403', 'E404']) {
+    assert.throws(() => install(code), error => error.status === 7 && error.stderr.toString().includes(code));
+    assert.equal(attempts().length, code === 'E404' ? 21 : 1);
+  }
+});
+
 test('pack one self-contained package for one platform, the release matrix, or Linux arm64', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'canisend-npm-pack-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
