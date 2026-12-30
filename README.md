@@ -30,13 +30,13 @@ canisend doctor
 ```
 
 `next` tracks testing releases; the default `latest` tag may be older.
-Beta.14 is the current independently verified registry release.
+For the exact Beta.15 build, install `canisend@1.0.0-beta.15`.
 The package includes the native CLI and its resources; no Rust toolchain is needed.
 
-Other ways to install this testing version:
+### Other installation options
 
-- **Cargo:** `cargo install canisend --version 1.0.0-beta.14 --locked` (requires Rust 1.97+ and native build tools).
-- **PyPI, macOS Apple Silicon or Linux GNU x86_64/arm64:** `python -m pip install canisend==1.0.0b14` inside a virtual environment. No Rust toolchain is needed.
+- **PyPI on Apple Silicon or Linux GNU x86_64/arm64** — run `python -m pip install canisend==1.0.0b15` in a virtual environment.
+- **Cargo** — `cargo install canisend --version 1.0.0-beta.14 --locked` installs the previous release. Beta.15 is pending on crates.io.
 
 See [installation options](docs/guides/installation.md) for setup and upgrade commands.
 
@@ -117,14 +117,14 @@ your existing Typst drafts untouched. Managed PDFs use the built-in compiler.
 
 ## Current status
 
-The checked-in source version is `1.0.0-beta.15`, an unpublished local candidate. It lets you
+The checked-in source version is `1.0.0-beta.15`. This release is available on
+npm `next` and PyPI. It lets you
 continue approvals and exports with an application's original Pack after an upgrade. If an
 academic draft has conflicting names, check the evidence, keep the verified `candidate-name`,
 remove conflicting `name` or `applicant-name` fields and review the revised draft.
 Managed PDFs gain offline support for common Simplified Chinese characters. If a character
-cannot be displayed, rendering stops and reports the page. See the [candidate notes](release/RELEASE_NOTES.md).
+cannot be displayed, rendering stops and reports the page. See the [release notes](release/RELEASE_NOTES.md).
 
-Beta.14 remains the published testing version on Cargo, npm `next` and PyPI (`1.0.0b14`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
 The CLI supports shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through
 pipes. See the [command reference](docs/guides/cli-reference.md).

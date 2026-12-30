@@ -2170,3 +2170,42 @@ smoke and `xtask source check` passed. No real application, model session or nat
 user response was used. The [participant trial](../../../docs/guides/agent-acceptance.md#first-time-user-trial)
 still needs to measure comprehension, writing quality and completion without help.
 Remote CI, package qualification and publication were outside this check.
+
+### Beta.15 registry delivery and installed CLI checks
+
+2026-12-30. [PR 262](https://github.com/jxpeng98/CanISend/pull/262) merged as
+`96660aa3d2dd969b781e9fb090617a26ca905dcc`. The [registry record](../../../RELEASE.md#beta15-registry-publication)
+owns public hashes and channel status. The six-target dependency review covered
+the html2text patch and replacement for yanked field-offset. Local macOS ARM64
+formatting, Clippy, source checks, 496 shared tests (five ignored), Host and MCP
+smokes, npm and wheel installs and eight Cargo dry runs passed. The test linker
+warned about unwind table size. The first Windows run exposed CRLF from native
+jq. Reproduced the false failure, checked a genuine mismatch still failed and
+reran protected CI successfully.
+
+Fresh public npm and PyPI installations each passed doctor, the documented
+walkthrough, nine protocol cases, the upgrade regression and dual-Pack correction
+through recovery and fresh export. Each kept the selected workspace in two
+directories across Codex and Claude Code registration and Antigravity and generic
+configuration. Synthetic Beta.13 and Beta.14 backups retained academic Packs
+1.0.3 and 1.0.4 respectively. The installed CV, letter and statement examples
+compiled with Typst 0.15.1.
+
+For each public channel, ran the five fictional generic examples once with
+individual confirmations and once with explicit session opt-in. Reopened MCP
+after drafting. Across 20 completed flows, the simulated peer received eight
+forms per individual run and four per opt-in run. Reconnect required a fresh
+review form and export still required both confirmations. All 40 PDFs contained
+their full draft bodies after whitespace and Unicode normalization. These counts
+exclude CLI flags. They measure protocol prompts, not human effort or writing
+quality. No live applicant, model session or external submission was involved.
+
+The first npm public read exposed a cached 404. A bounded read-only retry
+succeeded on attempt eight. Four packaging tests passed including transient
+404, permanent 404, integrity and permission errors. The new retry is for future
+runs. All eight merged Cargo archives compiled and installed from an isolated
+local registry. The resulting CLI passed the lifecycle checks and five generic
+fixtures. Its revision string is unknown, so the source check used each archive's
+VCS record. Public Cargo verification needs restored publisher access. The
+historical native freeze path comparison still has gaps predating this work.
+No historical evidence or human qualification was replaced.

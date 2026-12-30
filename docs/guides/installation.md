@@ -1,7 +1,7 @@
 # Install CanISend
 
-Choose npm or PyPI for the current testing CLI, Cargo to compile from
-source, or GitHub Releases for older native downloads on macOS, Linux or Windows.
+Use npm or PyPI for Beta.15. Cargo currently provides Beta.14. GitHub Releases
+hosts older native downloads for macOS, Linux and Windows.
 
 ## Install through npm
 
@@ -35,12 +35,12 @@ Skills are compiled into the executable. Keep `--locked` to use the release's de
 
 ## Install through PyPI
 
-Requires Python 3.10 or newer. Beta.14 supplies Apple Silicon macOS and glibc-based Linux
+Requires Python 3.10 or newer. Beta.15 supplies Apple Silicon macOS and glibc-based Linux
 x86_64 and arm64 wheels. Install in a virtual environment:
 
 ```sh
 python3 -m venv ~/.venvs/canisend
-~/.venvs/canisend/bin/python -m pip install canisend==1.0.0b14
+~/.venvs/canisend/bin/python -m pip install canisend==1.0.0b15
 ~/.venvs/canisend/bin/canisend version
 ```
 
@@ -49,7 +49,7 @@ Rust CLI and its embedded resources; it needs no Rust or Node.js installation. L
 and corresponding source are installed under the environment's `share/canisend` directory.
 It does not provide the historical Python API. Linux musl and Windows wheels are not supplied.
 
-Use the explicit version: `1.0.0b14` is the PyPI spelling of `1.0.0-beta.14`, and a plain
+Use the explicit version. PyPI spells `1.0.0-beta.15` as `1.0.0b15`. A plain
 unversioned pip installation may select the older stable Python product.
 
 For upgrades, back up your Workspace first, rerun the Cargo installation command or install
@@ -302,10 +302,11 @@ already migrated workspace.
 ### Maintainer: publish the npm testing CLI
 
 The GitHub Actions `release.yml` workflow has an independent, main-only npm path.
-It builds the current macOS ARM64 CLI, packages its embedded templates and exact
-source archive, verifies the installed bytes and native lifecycle, and publishes
-one `canisend` prerelease to `next`. Other platforms and stable `latest` publication
-are outside this path. It does not publish Cargo packages or a GitHub Release.
+It builds the macOS ARM64 and Linux GNU x86_64/arm64 CLIs, packages the embedded
+templates and exact source archive, verifies installation and publishes one
+`canisend` prerelease to `next`. A registry cache may serve the new version metadata
+before the tarball. The installation check retries E404 for up to five minutes
+of waits. It stops immediately on integrity and permission errors.
 
 The npm Trusted Publisher must allow direct `npm publish` for GitHub owner
 `jxpeng98`, repository `CanISend`, workflow `release.yml`, with no environment.
