@@ -1350,6 +1350,14 @@
         "RELEASE.md"
       ],
       "reason": "Record verified npm and PyPI hashes separately from the pending Cargo upload and native qualification."
+    },
+    {
+      "class": "release-evidence",
+      "commit": "fbe28d6326594e2ab5d89fd202de1b54c28e7e1d",
+      "paths": [
+        "RELEASE.md"
+      ],
+      "reason": "Record the eight verified Cargo archives and clean Beta.15 installations from the original protected commit."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",

@@ -5,7 +5,7 @@
 - Checked-in source: `1.0.0-beta.15`.
 - [Beta.15](#beta15-registry-publication) is available on npm `next` and PyPI for
   macOS ARM64 and Linux GNU x86_64/arm64.
-- [Beta.14](#beta14-registry-publication) remains the last verified Cargo release.
+- Cargo provides [Beta.15](https://crates.io/crates/canisend/1.0.0-beta.15) and all seven dependency crates.
 - Latest public checkpoint: [`v1.0.0-beta.1`](https://github.com/jxpeng98/CanISend/releases/tag/v1.0.0-beta.1),
   built once from `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and
   recorded as qualified against candidate run `33281162734`.
@@ -219,21 +219,24 @@ marked passed. Formal RC and Stable gates are unchanged.
 ## Beta.15 registry publication
 
 [Registry run 52655540895](https://github.com/jxpeng98/CanISend/actions/runs/52655540895)
-published npm and PyPI packages on 2026-12-30 from protected commit
+published npm, Cargo and PyPI packages on 2026-12-30 from protected commit
 `96660aa3d2dd969b781e9fb090617a26ca905dcc`. The [source suite](https://github.com/jxpeng98/CanISend/actions/runs/52655492193)
 and [dependency checks](https://github.com/jxpeng98/CanISend/actions/runs/52655492192)
-passed. The registry run was only partially successful.
+passed.
 
 - npm `canisend@1.0.0-beta.15` is on `next`. The `latest` tag remained on Beta.3.
   The first CI installation encountered a cached 404 after the tag appeared.
-  The public tarball subsequently matched the retained candidate byte for byte.
+  The retry skipped publication and verified the existing package on all three targets.
+  The public tarball matched the retained candidate byte for byte.
   A fresh macOS ARM64 registry installation passed signature and attestation checks.
 - PyPI published three wheels at `1.0.0b15`. All three matched the retained candidates
   and registry digests. Fresh installation checks passed on all three targets.
-- The [Cargo upload](https://github.com/jxpeng98/CanISend/actions/runs/52655540895/job/162950965702)
-  received an authentication rejection on the first crate. None of the eight crates
-  appeared in the public index. Verify the index again and retry only the Cargo job
-  from the same commit after restoring publisher access.
+- The first Cargo upload failed authentication before publishing any crate. After the
+  credential update, the [Cargo retry](https://github.com/jxpeng98/CanISend/actions/runs/52655540895/job/163212192925)
+  published all eight crates at `1.0.0-beta.15` from the same commit. Each public archive
+  matched its candidate byte for byte. The SHA-256 digests agreed with the crates.io
+  index and the Git metadata identified the release commit. A clean locked Linux install
+  passed Workspace initialization, integrity checks and all nine MCP protocol tests.
 
 | Public file | SHA-256 |
 | --- | --- |
@@ -241,6 +244,14 @@ passed. The registry run was only partially successful.
 | `canisend-1.0.0b15-py3-none-macosx_11_0_arm64.whl` | `9df9c1d4a9a7a90ccf4c7c50f126090d0114a80fcd4021c55e51b58c63259320` |
 | `canisend-1.0.0b15-py3-none-manylinux_2_35_aarch64.whl` | `9540a934f0678b9c70eaf399717ae52edd1f6dec72d8b23b82bd0413f0c697c4` |
 | `canisend-1.0.0b15-py3-none-manylinux_2_35_x86_64.whl` | `ea38b27a9511489758f4d726b74cce17360a4d1bb1e55ffdf115f4e3d85ed9bc` |
+| `canisend-1.0.0-beta.15.crate` | `d17c2fda83158c43eebfe8e680220e872e2661936c39e3b3d693715e9545c902` |
+| `canisend-app-1.0.0-beta.15.crate` | `8fa0638f7f6493a340dfe50cef72070f965240aa39b9cdb2a477931a5f07b67e` |
+| `canisend-contracts-1.0.0-beta.15.crate` | `60e5dcc0f17f41502707a23b7a9e48085478bc7e3bbcbf65c124f77cf253e79d` |
+| `canisend-core-1.0.0-beta.15.crate` | `f4980bfee7ff45f5be463c6e03b4bada6895483d5bbf7f69f3d788c70376dc52` |
+| `canisend-io-1.0.0-beta.15.crate` | `add7b7ecc5794f5b1132573d60baa5223c0e57ffcda7d6dee80b3f51c6b93ad2` |
+| `canisend-mcp-1.0.0-beta.15.crate` | `d20a8a47b41fad0dcdb6821f9957f39b2d782288afff2f9a3c4f74c0e146f56b` |
+| `canisend-resources-1.0.0-beta.15.crate` | `cd47020f625f9fad38424f269d88fc3f9528a1bd03cabd91bd2619023e360611` |
+| `canisend-store-1.0.0-beta.15.crate` | `99a8f9856145f3868ec892e12a8031b0dfac94575859317db15d149f9b021329` |
 
 This source update keeps academic Pack 1.0.4 for new Applications. Existing Applications
 retain their original Pack, templates and approval requirements. The CLI resolves that
@@ -253,7 +264,7 @@ the minimum compiler version and local package verification. Template synchroniz
 the manifest and entry file against the recorded upstream commit. See the
 [release notes](release/RELEASE_NOTES.md) for user actions and limits.
 
-Both registry installations on macOS ARM64 passed dual-Pack revision, restart, review,
+All three registry installations on macOS ARM64 passed dual-Pack revision, restart, review,
 export, backup and recovery checks. Upgrades from Beta.13 and Beta.14 preserved their
 academic Pack versions and user notes. The [installation guide](docs/guides/installation.md)
 lists the available versions by channel. Full native and participant acceptance remain open.
