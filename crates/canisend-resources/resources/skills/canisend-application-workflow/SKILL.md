@@ -1,37 +1,61 @@
 ---
 name: canisend-application-workflow
-description: Prepare or resume a complete evidence-bound CanISend application across stages.
+description: Prepare or resume an application from a brief, notes or drafts. Coordinate tailored documents for jobs, grants, admissions, proposals and internal reviews.
 ---
 
 # CanISend Application Workflow
 
-Coordinate the existing stages; do not create another task model or progress database.
-Use the user's opportunity, materials and constraints, asking only for missing decisions
-that affect the result. Start from canonical state and the first unmet dependency.
-A repeated request or resumed conversation is not a reason to replay completed writes.
+## Start with the requested outcome
 
-For an industry job description and a request limited to tailoring a CV or cover letter,
-start with [Materials](../canisend-materials/SKILL.md). For recruiter feedback on existing
-drafts, use [Review/export](../canisend-review-export/SKILL.md) directly. Both can work
-with user-owned files before an Application exists.
+Use the user's language and document names. Accept a short request plus whatever materials
+they have. Read supplied or authorized inputs first. Skip questions the brief or records
+already answer. If the goal is unclear, ask what they want to leave with today.
 
-Use [Workspace](../canisend-workspace/SKILL.md) for connection, exact Application/Pack
-binding and shared operating rules. Read the current verified Pack catalog and actual
-CLI/MCP schemas; stale prompts and model knowledge cannot establish tool availability.
-
-| Need | Owner and result |
+| What the user has or wants | First useful result |
 | --- | --- |
-| Opportunity and Requirements | [Intake](../canisend-intake/SKILL.md): source-backed criteria, constraints and unresolved ambiguity |
-| Profile interview, Evidence, setup or creation | [Workspace](../canisend-workspace/SKILL.md): resumable Profile preparation, confirmed facts and explicit Application associations |
-| Fit, Plan, drafting or revisions | [Materials](../canisend-materials/SKILL.md): supported claims, gaps, proceed/hold decision and current material set |
-| Review and local delivery | [Review/export](../canisend-review-export/SKILL.md): current dispositions, readiness and verified local files |
+| Only a posting, call or instructions | [Intake](../canisend-intake/SKILL.md) lists required files, constraints and the most useful evidence to gather. Give this even if the applicant has no CV. |
+| Notes and a request for one file or a tailored CV and letter | [Materials](../canisend-materials/SKILL.md) drafts directly from those notes. Standalone drafts need no Application, Profile import or MCP. |
+| Existing drafts and a request for feedback | [Review/export](../canisend-review-export/SKILL.md) gives prioritized edits against the brief. Leave files untouched for feedback alone. |
+| No records yet | [Workspace](../canisend-workspace/SKILL.md) asks about one relevant experience. Offer a reusable Profile when helpful. |
+| A complete application or a request to continue | Follow the managed steps below. Start with the brief even when facts are missing. |
 
-Reuse valid stages. Independent evidence preparation can proceed while opportunity details
-are clarified. A hold decision yields a concrete gap-resolution plan, not permission to draft.
-If the user has no prepared materials, route to Workspace's Profile interview first.
-They can build reusable user-owned drafts before selecting an opportunity or Application.
-Resume those drafts and canonical imports rather than starting a second interview.
-An input correction invalidates affected downstream work; retain unaffected work and history.
+## Prepare the requested set
+
+1. **Identify the files.** Use Workspace's operating rules and current CLI/MCP schemas.
+   For ongoing work, locate the exact Application and Pack from canonical state. Clarify
+   ambiguous matches before reading private content. For new work, explain the proposed
+   Pack in ordinary terms and bind it explicitly at creation. Keep IDs and JSON internal.
+2. **Show a short plan.** Have Intake identify required files, deadline, language, length
+   and format where specified. For each file give its purpose, strongest support and
+   material gap in one line. Distinguish optional items and flag any mismatch with the
+   verified Pack catalog before promising delivery. Group only blocking questions, up to
+   three at once. Keep working on supported parts within the user's authorization.
+3. **Draft together.** Use Workspace for reviewed records, confirmed Evidence and explicit
+   links. Use Materials for the proceed or hold decision and the complete confirmed Plan.
+   On hold, explain what would unblock drafting. Reuse supported facts consistently and
+   give each document a distinct job. A CV can show scope while a letter develops one
+   decision. A proposal can describe the work while a budget note explains its costs.
+4. **Return what was requested.** Stop at drafts for a draft request. For managed delivery,
+   use Review/export to check the set against the brief, verify approvals and obtain fresh
+   export consent. Report actual files and paths, outstanding checks and the next action
+   if one remains. Keep gaps visible. Never submit.
+
+Give the user the result of each meaningful decision. Skip tool-by-tool narration, extra
+permission questions already covered by a live grant and repeated interviews. Only the
+user answers native forms. A missing capability or denied operation stays blocked.
+
+## Resume or correct
+
+When correcting an exported Application, keep its ID and exact Pack. After a lost reply or
+conflicting edit, read the current snapshot first. Discard obsolete previews and resume
+at the first unmet step. An unchanged correction needs no commit.
+
+1. Route corrected text or interpretation to Intake. Revisit proposed Requirements only.
+2. Have Materials rebuild and confirm a stale Plan, then revise each stale document by ID.
+   Use the latest Application revision after each commit. Preserve unaffected Evidence.
+3. Have Review/export inspect the complete current set and obtain a new disposition.
+   Request fresh export consent for a new destination. Verify the manifest against the
+   approved revision and snapshot digest. Keep earlier exports as history.
 
 For a material set, the Host can use an available local worker to draft candidate text or
 check coverage while the lead agent reconciles claims across documents. Give workers only
@@ -40,7 +64,3 @@ session. For existing local tasks, read their metadata before duplicating effort
 worker handoff carries candidate references, not approval tokens. The reviewer binds the
 exact task generation and candidate digest; only the supported complete initial material-set
 candidate can enter the draft preview.
-
-Continue through the authorized outcome, reporting the current result and next unmet need.
-Report a missing adapter precisely; do not improvise storage writes or silently recreate the
-Application. An export receipt proves local preparation, not submission or application quality.

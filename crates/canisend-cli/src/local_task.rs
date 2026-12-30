@@ -182,7 +182,14 @@ fn candidate_text(value: &Value) -> Vec<String> {
         Value::Object(fields) if !fields.is_empty() => fields
             .iter()
             .flat_map(|(key, value)| {
-                std::iter::once(format!("{}:", key.replace('_', " "))).chain(candidate_text(value))
+                let lines = match (key.as_str(), value.as_str()) {
+                    ("content", Some(content)) => document_text::lines(
+                        fields.get("media_type").and_then(Value::as_str),
+                        content,
+                    ),
+                    _ => candidate_text(value),
+                };
+                std::iter::once(format!("{}:", key.replace('_', " "))).chain(lines)
             })
             .collect(),
         Value::Array(values) if !values.is_empty() => values

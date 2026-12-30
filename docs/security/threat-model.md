@@ -123,7 +123,8 @@ session binding needed for resume.
 
 ## Dependency and license audit
 
-The complete five-target release graph is checked by pinned `cargo-deny 0.19.7` policy in `deny.toml`. CI fails for a
+The dependency check covers the five native targets plus registry-only Linux ARM64.
+The local audit uses `cargo-deny 0.19.7` and the policy in `deny.toml`. CI fails for a
 new advisory, an unapproved license, wildcard dependency, Git dependency, or non-crates.io registry source.
 
 The 2026-07-18 audit found no advisory in direct CanISend dependencies. It identified these transitive Typst findings:
@@ -147,8 +148,10 @@ The 2026-07-28 Alpha.4 audit added sixteen unmaintained-only findings introduced
 | Unmaintained | `proc-macro-error` | Audited exception: compile-time-only dependency of the same non-published GTK3 backend |
 | Unmaintained | `unic-char-range`, `unic-char-property`, `unic-common`, `unic-ucd-ident`, and `unic-ucd-version` | Audited exception: pinned through Tauri `urlpattern`; the product accepts only checked-in application and capability patterns, not user-authored Tauri configuration |
 
-The exact advisory IDs and per-crate reasons remain enumerated in `deny.toml`; advisory checking itself remains
-enabled for the five-target lock graph. Adding a Linux GUI artifact, accepting user-authored Tauri patterns, changing
+RustSec [withdrew the GTK3 advisories](https://github.com/RustSec/advisory-db/commit/b266fb89baa88c73c6aaa53e0e87509c80bdf962)
+after maintenance resumed. Beta.15 removes those ten exceptions. The separate `proc-macro-error`
+and Unicode pattern exceptions remain. The current IDs and reasons are in `deny.toml`.
+Adding a Linux GUI artifact, accepting user-authored Tauri patterns, changing
 the Tauri graph, or receiving a vulnerability advisory for any listed crate requires a new review and removal or
 replacement of the affected dependency before release.
 

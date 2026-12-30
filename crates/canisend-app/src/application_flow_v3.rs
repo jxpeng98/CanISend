@@ -1,8 +1,7 @@
 use std::path::Path;
 
 use canisend_contracts::{
-    ApplicationId, ApplicationPackBindingV3, NextAction, Revision, SafeRelativePath,
-    WORKSPACE_V3_FORMAT, WorkflowPackId,
+    ApplicationId, NextAction, Revision, SafeRelativePath, WORKSPACE_V3_FORMAT, WorkflowPackId,
 };
 use canisend_core::VerifiedWorkflowPackBundle;
 use canisend_io::EmbeddedTypstCompiler;
@@ -12,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     ActionReceipt, Application, ApplicationError, PrivateExportConsent,
     application::open_workspace, built_in_academic_job_pack, built_in_generic_application_pack,
-    built_in_workflow_pack_registry,
+    workflow_pack::resolve_exact_pack,
 };
 
 pub use canisend_store::{
@@ -181,11 +180,11 @@ impl Application {
     ) -> Result<ActionReceipt<ApplicationFlowReviewReadModelV3>, ApplicationError> {
         if consent.is_none() {
             return Err(ApplicationError::ConsentRequired {
-                message: "Review reads private Pack-bound Deliverable bodies".to_owned(),
+                message: "Review needs permission to display private drafts locally.".to_owned(),
                 remediation: NextAction {
-                    action: "grant private read consent".to_owned(),
+                    action: "choose what to read".to_owned(),
                     description:
-                        "Confirm that the current Deliverable bodies may be opened locally for review"
+                        "Check document titles and progress without opening the drafts, or authorize this read to see the text."
                             .to_owned(),
                 },
             });
@@ -345,21 +344,7 @@ pub(crate) fn exact_application_pack(
     application_id: &str,
 ) -> Result<VerifiedWorkflowPackBundle, ApplicationError> {
     let stored = Application::application_model_v3(root, application_id)?.data;
-    resolve_exact_pack(&stored.snapshot.pack)
-}
-
-fn resolve_exact_pack(
-    binding: &ApplicationPackBindingV3,
-) -> Result<VerifiedWorkflowPackBundle, ApplicationError> {
-    let registry = built_in_workflow_pack_registry()?;
-    registry
-        .resolve_exact(&binding.id, &binding.version, &binding.content_digest)
-        .cloned()
-        .map_err(|error| {
-            ApplicationError::ResourceIntegrity(format!(
-                "Application references an unavailable or substituted workflow Pack: {error}"
-            ))
-        })
+    resolve_exact_pack(&stored.snapshot.pack).cloned()
 }
 
 pub(crate) fn requested_built_in_pack(

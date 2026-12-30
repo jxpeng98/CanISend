@@ -216,6 +216,18 @@ fn classify_input(error: &IoAdapterError) -> Classification {
 
 fn classify_render(error: &EmbeddedRenderError) -> Classification {
     let code = match error {
+        EmbeddedRenderError::MissingGlyph { page } => {
+            return (
+                "render-failed",
+                ErrorCode::InputInvalid,
+                false,
+                Some(serde_json::json!({ "page": page })),
+                Some(NextAction {
+                    action: format!("review the text on page {page}"),
+                    description: "Use a CanISend version with the required fonts or review and approve a supported alternative spelling before exporting again".to_owned(),
+                }),
+            );
+        }
         EmbeddedRenderError::EncryptedPdf => ErrorCode::PdfEncrypted,
         EmbeddedRenderError::InvalidPdf | EmbeddedRenderError::PageCountInvalid => {
             ErrorCode::PdfMalformed
@@ -361,12 +373,19 @@ fn classify_store(error: &StoreError) -> Classification {
                         .to_owned(),
             }),
         ),
+        StoreError::WorkspaceExists(_) => (
+            None,
+            Some(NextAction {
+                action: "resume the existing workspace".to_owned(),
+                description: "Open that folder and run canisend app list. To check the connection instructions, run canisend host status --host HOST with your chosen Host.".to_owned(),
+            }),
+        ),
         StoreError::WorkspaceNotFound(_) => (
             None,
             Some(NextAction {
                 action: "choose or initialize a CanISend workspace".to_owned(),
                 description:
-                    "Choose a new workspace directory, or select an existing canisend.toml"
+                    "Open the folder containing canisend.toml and run canisend app list. For a new workspace, run canisend -w ./applications ws init"
                         .to_owned(),
             }),
         ),
@@ -425,6 +444,21 @@ mod tests {
     use canisend_store::StoreError;
 
     use super::ApplicationError;
+
+    #[test]
+    fn unsupported_glyphs_report_the_affected_page_and_remediation() {
+        let error = RenderError::MissingGlyph { page: 2 };
+        for failure in [
+            ApplicationError::from(error.clone()).classify(),
+            ApplicationError::from(StoreError::EmbeddedRender(error)).classify(),
+        ] {
+            assert_eq!(failure.code, ErrorCode::InputInvalid);
+            assert_eq!(failure.status, "render-failed");
+            assert!(!failure.retryable);
+            assert_eq!(failure.details, Some(serde_json::json!({ "page": 2 })));
+            assert!(failure.remediation.is_some());
+        }
+    }
 
     #[test]
     fn application_failures_use_stable_adapter_neutral_classes() {

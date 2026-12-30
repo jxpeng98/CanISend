@@ -279,6 +279,9 @@ pub struct VerifiedWorkflowPackBundle {
     manifest: WorkflowPackManifest,
     resources: BTreeMap<SafeRelativePath, Vec<u8>>,
     snapshot: WorkflowPackSnapshot,
+    // Additional runtime constraints for template adapters. They never alter
+    // the verified bytes, snapshot or binding of an archived Pack.
+    field_aliases: &'static [&'static [&'static str]],
 }
 
 impl VerifiedWorkflowPackBundle {
@@ -315,7 +318,37 @@ impl VerifiedWorkflowPackBundle {
             manifest,
             resources,
             snapshot,
+            field_aliases: &[],
         })
+    }
+
+    #[must_use]
+    pub const fn with_field_aliases(mut self, groups: &'static [&'static [&'static str]]) -> Self {
+        self.field_aliases = groups;
+        self
+    }
+
+    /// An adapter may select the first matching field in input order. Require
+    /// all its aliases to agree before either review or export can proceed.
+    pub fn validate_field_aliases(
+        &self,
+        document: &canisend_contracts::DeliverableDocumentV3,
+    ) -> Result<(), String> {
+        for group in self.field_aliases {
+            let mut fields = document
+                .fields
+                .iter()
+                .filter(|field| group.contains(&field.key.as_str()));
+            if let Some(first) = fields.next()
+                && fields.any(|field| field.value.text != first.value.text)
+            {
+                return Err(format!(
+                    "Conflicting template fields ({}). Keep one supported value and review again.",
+                    group.join(", ")
+                ));
+            }
+        }
+        Ok(())
     }
 
     #[must_use]

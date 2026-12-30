@@ -499,7 +499,11 @@ impl Application {
                 "The guarded Host permission profile is supported only for Codex; use strict for other Hosts".to_owned(),
             ));
         }
-        let workspace = Self::resolve_workspace_root_v4(Some(&request.workspace))?;
+        // The Host may launch from another folder. Resolve the selected Workspace through
+        // the normal checks before making its path independent of the caller's directory.
+        let root = Self::resolve_workspace_root_v4(Some(&request.workspace))?;
+        let workspace =
+            std::path::absolute(&root).map_err(|source| StoreError::Io { path: root, source })?;
         let executable = validated_mcp_executable(&request.executable)?;
         let quoted_workspace = shell_quote_path(&workspace)?;
         let quoted_executable = shell_quote_path(&executable)?;

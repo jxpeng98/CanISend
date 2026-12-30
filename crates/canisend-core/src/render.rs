@@ -41,6 +41,10 @@ pub enum RenderError {
         kind: &'static str,
         diagnostic_count: usize,
     },
+    #[error(
+        "embedded fonts cannot display all text on page {page}. Check font coverage before exporting again"
+    )]
+    MissingGlyph { page: usize },
     #[error("embedded PDF export failed ({diagnostic_count} diagnostic(s))")]
     PdfExportFailed { diagnostic_count: usize },
     #[error("rendered PDF exceeds the {max_bytes}-byte output limit")]

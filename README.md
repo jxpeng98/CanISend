@@ -61,34 +61,31 @@ for checksum commands, platform selection and signing information.
 
 ## Start with Codex or Claude Code
 
-Use a private directory for your applications. These commands work with both download channels:
+Create a private folder and install the built-in Skills with the current testing CLI.
 
 ```sh
-canisend --workspace ./applications workspace init --json
-canisend --workspace ./applications host setup --host codex
+canisend -w ./applications ws init --host codex
 ```
 
-For Claude Code, replace `--host codex` with `--host claude`.
-**Run the MCP registration command printed by setup**, then open `./applications` in your Host
-and reconnect to load the CanISend tools. Setup installs Skills; registration connects the tools.
-The desktop App is optional. See [Agent integration](docs/guides/agent-integration.md) if needed.
+Use `--host claude` for Claude Code. Open `./applications` in your Host. For managed
+review and local export, run the printed MCP command from that folder and reconnect.
+If your older binary lacks `init --host`, run `workspace init` and then
+`host setup --host codex` with the same `--workspace ./applications`.
 
-**For a CV on its own**, open the workspace in your Agent, supply your notes or existing CV
-and ask: “Make a one-page CV from these notes. Save an editable draft and a PDF.”
-The development source supports this shortcut with Codex, Claude Code, Google Antigravity
-(`--host antigravity`) and generic local Hosts. See the [CV quick start](docs/guides/quick-start.md#start-with-just-a-cv)
-for the one-command setup and PDF requirements.
+**Share the brief and whatever records you have.** Start with one request in your language.
 
-Provide the opportunity text and your relevant records, then ask:
+> Use CanISend to prepare the documents in this brief from my notes. Flag missing facts and show me the drafts.
 
-> Use CanISend to prepare my application for this opportunity. Identify the requirements and
-> missing evidence, draft the requested documents using my records, review them, and export
-> PDFs in this workspace. Ask me for missing facts and required approvals. Show me the final
-> files and any unresolved gaps.
+| If you want… | Try asking… |
+| --- | --- |
+| A checklist | “I only have the posting. Which documents and examples should I gather?” |
+| One document | “Turn these notes into a one-page CV for a research role.” |
+| A complete application | “Check the grant call, draft the narrative and budget note, review them together and ask before exporting PDFs.” |
+| A revision | “Continue my fellowship application. Update the statement for the new word limit and keep the original export.” |
 
-For academic jobs, include the advert and your CV or profile records. You should receive a
-requirements summary, supported drafts, and local files to review and submit yourself.
-Return to the same workspace to continue or revise an application.
+You can request feedback alone or ask to build a profile through conversation. Return
+to the same folder to continue. See the [quick start](docs/guides/quick-start.md) for
+examples, other Hosts and [standalone PDF requirements](docs/guides/quick-start.md#start-with-just-a-cv).
 
 CanISend never logs in, uploads or submits applications. Workspace data stays local; material
 you share with an AI Host is subject to that Host's data settings.
@@ -113,21 +110,26 @@ Use `--host` with `codex`, `claude`, `antigravity` or `generic` to select a Host
 with the CLI; existing applications retain their bound template version and history.
 See [upgrade and recovery](docs/guides/upgrade-and-rollback.md).
 
-For standalone CV, cover-letter and statement authoring, the updated source Agent guidance
-records pinned Typst `@preview` imports and examples. See the
-[template guide](docs/guides/typst-templates.md); project Skills receive those instructions
-through `workspace upgrade` with the published Beta.14 CLI.
+For standalone CV, cover-letter and statement templates, check `typst --version`. The current
+ModernPro packages require Typst 0.15.0 or later. Follow the [template guide](docs/guides/typst-templates.md)
+to verify an offline package or split a long CV entry across pages. Upgrading Skills leaves
+your existing Typst drafts untouched. Managed PDFs use the built-in compiler.
 
 ## Current status
 
-The checked-in source version is `1.0.0-beta.14`, with clearer help across all 40 CLI commands,
-shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through pipes. Existing
-commands and JSON responses remain compatible. See the [command reference](docs/guides/cli-reference.md).
-Beta.14 updates the built-in ModernPro CV and cover letter templates to 2.2.0 and 1.1.0 and
-upgrades serde_json for three security advisories. It is published on Cargo, npm `next`, and
-PyPI (`1.0.0b14`).
+The checked-in source version is `1.0.0-beta.15`, an unpublished local candidate. It lets you
+continue approvals and exports with an application's original Pack after an upgrade. If an
+academic draft has conflicting names, check the evidence, keep the verified `candidate-name`,
+remove conflicting `name` or `applicant-name` fields and review the revised draft.
+Managed PDFs gain offline support for common Simplified Chinese characters. If a character
+cannot be displayed, rendering stops and reports the page. See the [candidate notes](release/RELEASE_NOTES.md).
+
+Beta.14 remains the published testing version on Cargo, npm `next` and PyPI (`1.0.0b14`).
 The npm package and PyPI wheels support macOS ARM64 and Linux GNU x86_64/arm64.
-It adds an optional **Auto approval** checkbox to routine confirmation forms: authorize work on
+The CLI supports shortcuts such as `ws`, `app` and `-w`, and `--text` for readable output through
+pipes. See the [command reference](docs/guides/cli-reference.md).
+
+The optional **Auto approval** checkbox on routine confirmation forms lets you authorize work on
 one application for up to 60 minutes per connection. Include a Profile Source once to process
 and associate its evidence without repeated prompts. New private sources and exports still ask;
 reconnecting returns to individual prompts. See [approval modes](docs/guides/agent-integration.md#connect-the-mcp-adapter).
@@ -136,9 +138,9 @@ The latest publicly qualified checkpoint is `v1.0.0-beta.1`; npm testing release
 separate channel. CLI development is active; GUI work and full native qualification are paused.
 See [release status](RELEASE.md) for exact versions, artifacts and remaining gates.
 
-## More
+## Guides and support
 
-- [CLI command reference](docs/guides/cli-reference.md) · [Walkthrough](docs/guides/quick-start.md) · [Troubleshooting](docs/guides/troubleshooting.md)
+- [Find a guide by task](docs/guides/README.md) · [CLI commands](docs/guides/cli-reference.md) · [Troubleshooting](docs/guides/troubleshooting.md)
 - [Privacy and consent](docs/guides/privacy-and-consent.md) · [Backup and recovery](docs/guides/backup-and-recovery.md)
 - [Known limitations](docs/guides/known-limitations.md) · [Report a problem](https://github.com/jxpeng98/CanISend/issues)
 - [Contributing](CONTRIBUTING.md) · [1.0 roadmap](docs/superpowers/plans/2026-07-25-1.0-release-roadmap.md)

@@ -32,9 +32,11 @@ canisend -w ./applications requirement list -a APPLICATION_ID --json
 canisend -w ./applications app create --pack org.canisend.generic-application -f request.json
 ```
 
-Setup prints an MCP registration command: run it, open the workspace in your Host, then
-reconnect. For Claude Code, use `--host claude`. See the [walkthrough](quick-start.md)
-for a complete application request file.
+With the current source build, `ws init --host HOST --text` gives a sample request and
+the Host's registration command or configuration. Open the workspace, follow the printed
+connection instructions for managed operations and reconnect. `host status --host HOST`
+shows full setup and permission details. See the [walkthrough](quick-start.md) for example
+requests and the optional CLI workflow.
 
 ## Workspace and Host
 
@@ -83,14 +85,27 @@ Use `-a ID` for the application on each selected-application command below.
 | `plan show -a ID` | Show the document plan, decisions and blockers. |
 | `deliverable list -a ID` | List document IDs, titles, states and revisions. |
 | `deliverable show -a ID --deliverable ID` | Show one document's metadata. |
-| `review show -a ID --confirm-private-read` | Read current document content for review. Text output preserves paragraphs. |
-| `export list -a ID` | List existing export directories and document counts. |
-| `export show -a ID --destination DIR` | Verify an export and list its files. Use the workspace-relative directory from `export list`. |
+| `review show -a ID --confirm-private-read` | Read drafts without approving them. For structured drafts, `--text` shows paragraphs, citation counts and unresolved fields. Use `--json` for exact references. |
+| `export list -a ID` | Use `--text` to find verified directories grouped by whether they match the current application. |
+| `export show -a ID --destination DIR` | Verify the PDFs and check the snapshot match with `--text`. Use the workspace-relative directory from `export list`. |
 
 Creating drafts, changing evidence links, approving and producing exports use the
 [MCP workflow](agent-integration.md) in one connection. CLI `export` commands inspect
 existing files. `--confirm-private-read` authorizes only the requested local read.
 Revision checks reject stale writes; take `N` from the current `app show` result.
+
+### Correct an exported application
+
+Run `canisend app show -a ID --json` and keep the same application and Pack. Compare
+`requirement list`, `plan show` and `deliverable list` for that ID after a correction or
+interrupted response. Resume the [guarded revision steps](agent-integration.md#revise-an-exported-application)
+at the first proposed requirement or stale item. If all documents are current, check
+review and export status before requesting another write.
+
+`export show` also verifies historical files. If no export matches the current snapshot,
+review the drafts and request a fresh local export through your Host. For JSON, compare
+the manifest's `application_revision`, `snapshot_sha256` and `pack` with the approved
+`app show` result before treating a verified directory as current.
 
 ## Local workers
 

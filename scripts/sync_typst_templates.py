@@ -42,14 +42,25 @@ Keep user edits when setup reports a conflict. Exported Agent packs are snapshot
 '''
 
 
+def compiler_requirement(pins):
+    cv = pins["modernpro-cv"]["compiler"]
+    letter = pins["modernpro-coverletter"]["compiler"]
+    if cv == letter:
+        return f"Both packages require Typst {cv} or later."
+    return f"CVs require Typst {cv} or later. Letters and statements require Typst {letter} or later."
+
+
 def preview_guidance(pins):
     cv = pins["modernpro-cv"]["version"]
     letter = pins["modernpro-coverletter"]["version"]
     return f'''## Typst Preview templates
 
-For user-owned standalone Typst files, import these exact packages. No template repository
-checkout or copied package implementation is needed. Keep the full version in every import;
-change it only during a reviewed upgrade, then compile and inspect the affected PDFs.
+For standalone documents, run `typst --version` first. {compiler_requirement(pins)}
+If the CLI is missing or too old, deliver the editable source and report the required version.
+Switching package namespaces cannot fix a compiler mismatch. For managed Deliverables,
+CanISend supplies its own offline compiler.
+
+Keep the full version in each import. Change it only during a reviewed upgrade.
 
 | Material | Package import | Local fallback | Entry point |
 | --- | --- | --- | --- |
@@ -67,16 +78,27 @@ syntax examples, not applicant facts; replace them with user-reviewed informatio
 )
 ```
 
-Use one of the following snippets in each file, after its profile definition. For a CV, prefer
-one column with a clear PDF reading order:
+Use the relevant snippet after the profile definition. Prefer a single column for a CV.
+ModernPro CV {cv} keeps each bullet inside an entry together. A long nested list can extend
+past the page even when compilation succeeds. The helper below keeps the heading with the
+first detail and lets the list flow across pages. For an existing long entry, add the helper
+after the import and change `#entry(` to `#flowing-entry(`, keeping the same arguments.
 
 ```typst
 #import "@preview/modernpro-cv:{cv}": cv, section, entry
+#let flowing-entry(details: none, description: none, ..fields) = {{
+  block(sticky: true, below: 0pt, entry(..fields))
+  if details in (none, [], "") {{ description }} else {{ details }}
+}}
 #show: cv.with(profile: profile, theme: (font: "Libertinus Serif"), options: (last-updated: false))
 #section("Experience")
-#entry(
+#flowing-entry(
   title: [Research Assistant], right: [2023–2025], meta: [Example Lab],
-  details: [Cleaned survey records and documented the team's data dictionary.],
+  details: [
+    - Prepared survey data for analysis
+      - Cleaned survey records.
+      - Documented the team's data dictionary.
+  ],
 )
 ```
 
@@ -101,18 +123,33 @@ Use the same package for each statement; set its title and headings to the actua
 Replace with reviewed statement text.
 ```
 
-Compile a user-owned file with `typst compile cv.typ cv.pdf` (or the corresponding letter or
-statement paths) in the external Typst CLI. Its first import of a version requires a package
-download; cached packages work offline. If Typst cannot obtain that exact `@preview` version,
-because it is not yet published on Typst Universe or the computer is offline without a cached
-copy, use the local fallback: change only `@preview` to `@local`, keeping the package name and
-version. Typst reads it from `{{data-dir}}/typst/packages/local/<name>/<version>/`, where
-`{{data-dir}}` is `~/Library/Application Support` on macOS, `$XDG_DATA_HOME` or `~/.local/share`
-on Linux and `%APPDATA%` on Windows. If neither import resolves, stop and report the compiler
-error; never substitute another version or copy a template file. Ensure the selected font is
-available to that compiler.
-Escape Typst syntax in user text, including `\\@` in content blocks; omit optional icons and
-photos unless requested. Inspect contacts, page breaks and extracted PDF text before delivery.
+Compile with `typst compile cv.typ cv.pdf` or the corresponding letter or statement paths.
+Escape Typst syntax in user text, including `\\@` in content blocks. Omit optional icons
+and photos unless requested. If the compiler reports a syntax or font problem, fix it
+in the source or environment. Check the PDF visually and
+compare its extracted text (`pdftotext -layout cv.pdf -`) with the draft. Verify the contacts,
+page breaks, number of items and last item in each long list before delivery.
+
+### Offline fallback for standalone files
+
+Cached `@preview` packages work offline. Only if the exact package cannot be downloaded or
+found in the cache, check for an already installed local package. CanISend does not install
+these packages. Run `typst info` and open `local/<name>/<version>/` under its package path.
+
+1. Check the package name, version, compiler requirement and entry point in `typst.toml`.
+   Verify the entry file with `shasum -a 256 FILE` on macOS, `sha256sum FILE` on Linux or
+   `Get-FileHash FILE -Algorithm SHA256` on Windows. Compare the digest with the table below.
+2. If the package is absent or any check fails, stop and report the missing or mismatched
+   item. Preserve the source. Never substitute a different version or copy a template file.
+3. In a temporary copy of the draft, change only `@preview` to `@local` and compile again.
+   Preserve the portable `@preview` import in the editable original and disclose the fallback.
+
+| Entry file | SHA-256 |
+| --- | --- |
+| `modernpro-cv.typ` | `{pins["modernpro-cv"]["source_sha256"]}` |
+| `modernpro-coverletter.typ` | `{pins["modernpro-coverletter"]["source_sha256"]}` |
+
+### Managed Deliverables and upgrades
 
 CanISend-managed Deliverables use the verified template in their exact bound Workflow Pack,
 through structured content, review and guarded export. The embedded renderer works offline and
@@ -152,6 +189,9 @@ def guidance_files(pins, declarations):
         pin = pins[name]
         declaration = next(item for item in declarations if item["id"] == "template." + name)
         if (pin["package"] != name or pin["version"] != declaration["version"]
+                or pin["source_entrypoint"] != name + ".typ"
+                or not re.fullmatch(r"\d+\.\d+\.\d+", pin.get("compiler", ""))
+                or not re.fullmatch(r"[0-9a-f]{64}", pin.get("source_sha256", ""))
                 or not re.fullmatch(r"\d+\.\d+\.\d+", pin["version"])):
             raise ValueError(f"Preview guidance pin differs from the template: {name}")
     block = preview_guidance(pins)
@@ -171,10 +211,11 @@ def guidance_files(pins, declarations):
     letter = pins["modernpro-coverletter"]["version"]
     files[ROOT / "AGENTS.md"] = replace_guidance(ROOT / "AGENTS.md", f'''## Typst templates
 
-Standalone authoring imports `@preview/modernpro-cv:{cv}` for CVs and
-`@preview/modernpro-coverletter:{letter}` for cover letters and statements. When Typst cannot
-obtain that exact version, use the same-named `@local` package and version instead. See the
-[template guide](docs/guides/typst-templates.md) for APIs, the local fallback and upgrade instructions.
+For standalone files, run `typst --version` first. {compiler_requirement(pins)}
+Import `@preview/modernpro-cv:{cv}` for CVs and `@preview/modernpro-coverletter:{letter}` for
+letters and statements. Use the [template guide](docs/guides/typst-templates.md) for long
+lists and upgrades. If a package is unavailable, verify the same-named `@local` package and
+version against the guide's SHA-256 before using it in a temporary copy.
 Keep these pins aligned with `release/modernpro-sources.json` and the embedded template contract.
 `scripts/sync_typst_templates.py` updates this section, shipped Host guides and Materials Skills
 alongside template changes. Use `--guidance-only --check` to check guidance without source checkouts.
@@ -240,6 +281,31 @@ def catalog_bytes(path, value):
     return text.encode()
 
 
+def committed_package(directory, name):
+    """Bind the manifest and entrypoint to one commit before updating any pins."""
+    git = ["git", "-C", str(directory)]
+    commit = subprocess.check_output([*git, "rev-parse", "--verify", "HEAD"], text=True).strip()
+
+    def read_committed(filename):
+        try:
+            blob = subprocess.check_output([*git, "cat-file", "blob", f"{commit}:{filename}"],
+                                           stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as error:
+            raise ValueError(f"missing committed file: {name}/{filename}") from error
+        path = directory / filename
+        if path.is_symlink() or not path.is_file() or path.read_bytes() != blob:
+            raise ValueError(f"upstream file differs from {commit}: {name}/{filename}")
+        return blob
+
+    package = tomllib.loads(read_committed("typst.toml").decode())["package"]
+    if (package.get("name") != name or package.get("entrypoint") != name + ".typ"
+            or package.get("license") != "MIT"
+            or not re.fullmatch(r"\d+\.\d+\.\d+", package.get("version", ""))
+            or not re.fullmatch(r"\d+\.\d+\.\d+", package.get("compiler", ""))):
+        raise ValueError(f"unexpected package identity or compiler requirement: {name}")
+    return commit, package, read_committed(package["entrypoint"])
+
+
 def synchronize(cv, letter, check=False):
     declarations = json.loads((RESOURCES / "manifest.json").read_bytes())
     pack_path = RESOURCES / "workflow-packs/org.canisend.academic-job/manifest.json"
@@ -261,12 +327,8 @@ def synchronize(cv, letter, check=False):
     files = {}
     changed = False
     for name, directory in [("modernpro-cv", cv), ("modernpro-coverletter", letter)]:
-        package = tomllib.loads((directory / "typst.toml").read_text())["package"]
+        commit, package, source = committed_package(directory, name)
         version = package["version"]
-        if (package["name"] != name or package["entrypoint"] != name + ".typ"
-                or package["license"] != "MIT" or not re.fullmatch(r"\d+\.\d+\.\d+", version)):
-            raise ValueError(f"unexpected package identity: {name}")
-        source = (directory / package["entrypoint"]).read_bytes()
         path = RESOURCES / "templates" / (name + ".typ")
         previous = path.read_bytes().decode()
         adapter = MARKER + previous.split(MARKER, 1)[1]
@@ -278,9 +340,9 @@ def synchronize(cv, letter, check=False):
             "license": "MIT", "package": name,
             "repository": "https://github.com/jxpeng98/" + ("Typst-CV-Resume" if name == "modernpro-cv" else "typst-coverletter"),
             "source_entrypoint": package["entrypoint"],
-            "source_commit": subprocess.check_output(["git", "-C", str(directory), "rev-parse", "HEAD"], text=True).strip(),
+            "source_commit": commit,
             "source_sha256": sha(source), "source_bytes": len(source),
-            "source_patches": [], "version": version,
+            "source_patches": [], "compiler": package["compiler"], "version": version,
         }
         pins[name] = pin
         for item in declarations:

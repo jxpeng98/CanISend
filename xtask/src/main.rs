@@ -21,6 +21,11 @@ use sha2::{Digest, Sha256};
 use time::{Date, Duration, Month, OffsetDateTime, format_description::well_known::Rfc3339};
 
 const RELEASE_TARGET_SCHEMA: &str = "canisend.release-targets/v1";
+const REGISTRY_TESTING_TARGETS: [&str; 3] = [
+    "aarch64-apple-darwin",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+];
 const RELEASE_MANIFEST_SCHEMA: &str = "canisend.release-manifest/v1";
 const ALPHA_PACKAGE_CONTRACT_V2_SCHEMA: &str = "canisend.alpha-package-contract/v2";
 const ALPHA_PACKAGE_CONTRACT_V3_SCHEMA: &str = "canisend.alpha-package-contract/v3";
@@ -1401,6 +1406,20 @@ fn expected_typst_template_contract() -> Result<Value, String> {
             .as_str()
             .cmp(&right["resource_id"].as_str())
     });
+    let font_path = "crates/canisend-io/fonts/CanISendHan-Regular.ttf";
+    let font = repository_root().join(font_path);
+    let license = font.with_file_name("OFL.txt");
+    let license_body = fs::read_to_string(&license).map_err(|error| error.to_string())?;
+    let notices = fs::read_to_string(repository_root().join("THIRD_PARTY_NOTICES.md"))
+        .map_err(|error| error.to_string())?;
+    let required = license_body
+        .lines()
+        .map(str::trim_end)
+        .collect::<Vec<_>>()
+        .join("\n");
+    if required.is_empty() || !notices.replace("\r\n", "\n").contains(&required) {
+        return Err("distribution notices must include the embedded Han font license".to_owned());
+    }
     Ok(json!({
         "schema": TYPST_TEMPLATE_CONTRACT_SCHEMA,
         "contract_version": 2,
@@ -1411,13 +1430,23 @@ fn expected_typst_template_contract() -> Result<Value, String> {
             "typst_pdf": locked_package_version("typst-pdf")?,
             "font_pack": "typst-assets-full",
             "font_source": "typst_assets::fonts()",
+            "han_fallback": {
+                "family": "CanISend Han",
+                "path": font_path,
+                "bytes": file_size(&font)?,
+                "sha256": sha256_file(&font)?,
+                "license": "OFL-1.1",
+                "license_sha256": sha256_file(&license)?,
+                "source_commit": "a85815a42757630ce188fdad368c2dfc444d4773",
+                "source_sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+            },
             "system_font_discovery": false,
             "external_file_access": false,
             "external_package_resolution": false,
             "network_access": false
         },
         "coverage": {
-            "scripts": ["latin", "greek", "cyrillic"],
+            "scripts": ["latin", "greek", "cyrillic", "han"],
             "math": true,
             "symbols": true,
             "urls": true,
@@ -1432,6 +1461,7 @@ fn expected_typst_template_contract() -> Result<Value, String> {
             "all-document-section-kinds",
             "unicode-math-url-list-table-two-page",
             "missing-font-bounded-fallback",
+            "han-fallback-and-missing-glyph-rejection",
             "restricted-world-file-and-package-rejection"
         ],
         "warning_policy": "zero-for-product-template-fixtures",
@@ -5915,12 +5945,38 @@ fn third_party_lock_fingerprint(root: &Path) -> Result<(String, usize), String> 
     Ok((sha256(&bytes), third_party.len()))
 }
 
+fn validate_dependency_targets(deny: &toml::Value) -> Result<(), String> {
+    let graph = deny.get("graph").ok_or("deny.toml is missing graph")?;
+    if graph.get("all-features").and_then(toml::Value::as_bool) != Some(true) {
+        return Err("dependency assurance must include all features".to_owned());
+    }
+    let targets = graph
+        .get("targets")
+        .and_then(toml::Value::as_array)
+        .ok_or("deny.toml is missing graph.targets")?;
+    let native = release_targets()?;
+    for target in native
+        .iter()
+        .map(|t| t.triple.as_str())
+        .chain(REGISTRY_TESTING_TARGETS)
+    {
+        if !targets.iter().any(|entry| entry.as_str() == Some(target)) {
+            return Err(format!(
+                "dependency assurance omits distribution target {target}"
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn check_dependency_assurance() -> Result<(), String> {
+    check_typst_template_contract()?;
     let root = repository_root();
     let deny_body = fs::read_to_string(root.join("deny.toml"))
         .map_err(|error| format!("could not read deny.toml: {error}"))?;
     let deny: toml::Value = toml::from_str(&deny_body)
         .map_err(|error| format!("deny.toml is invalid TOML: {error}"))?;
+    validate_dependency_targets(&deny)?;
     let ignored = deny["advisories"]["ignore"]
         .as_array()
         .ok_or_else(|| "deny.toml advisories.ignore must be an array".to_owned())?;
@@ -6099,6 +6155,8 @@ fn check_dependency_assurance() -> Result<(), String> {
         "**/Cargo.toml",
         "deny.toml",
         "release/dependency-advisory-exceptions.json",
+        "release/targets.json",
+        "release/support-policy.json",
         "xtask/src/**",
         "crates/canisend-io/src/render.rs",
         "crates/canisend-resources/resources/templates/modernpro-cv.typ",
@@ -10941,11 +10999,7 @@ fn build_support_policy(version: &Version) -> Result<Value, String> {
             "authority": "release/targets.json",
             "target_count": target_count,
             "linux_arm64": "registry-testing-only",
-            "registry_testing_targets": [
-                "aarch64-apple-darwin",
-                "x86_64-unknown-linux-gnu",
-                "aarch64-unknown-linux-gnu"
-            ],
+            "registry_testing_targets": REGISTRY_TESTING_TARGETS,
             "runtime_requirements": {
                 "python": false,
                 "node": false,
@@ -17073,6 +17127,27 @@ mod tests {
         assert_eq!(normalized["default_features"], false);
         assert_eq!(normalized["features"], json!(["alpha", "zeta"]));
         assert_eq!(normalized["rename"], "application_facade");
+    }
+
+    #[test]
+    fn dependency_policy_covers_native_and_registry_targets() {
+        let policy: toml::Value = toml::from_str(include_str!("../../deny.toml")).unwrap();
+        validate_dependency_targets(&policy).unwrap();
+        for target in ["aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+            let mut incomplete = policy.clone();
+            incomplete["graph"]["targets"]
+                .as_array_mut()
+                .unwrap()
+                .retain(|entry| entry.as_str() != Some(target));
+            assert!(
+                validate_dependency_targets(&incomplete)
+                    .unwrap_err()
+                    .contains(target)
+            );
+        }
+        let mut incomplete = policy;
+        incomplete["graph"]["all-features"] = toml::Value::Boolean(false);
+        assert!(validate_dependency_targets(&incomplete).is_err());
     }
 
     #[test]

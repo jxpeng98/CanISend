@@ -2,6 +2,9 @@
 *.md text eol=lf
 *.sql text eol=lf
 *.typ text eol=lf
+crates/canisend-io/fonts/*.ttf binary
+# Preserve the exact upstream license, including original trailing spaces.
+crates/canisend-io/fonts/OFL.txt text eol=lf whitespace=-blank-at-eol
 
 # Trellis: append-only developer journals should merge cleanly across
 # parallel sessions/worktrees — each session only appends a new block, so

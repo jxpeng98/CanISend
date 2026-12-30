@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod app_adapter;
+mod document_text;
 mod local_task;
 
 use std::{
@@ -29,7 +30,8 @@ use serde_json::{Value, json};
 #[command(
     name = "canisend",
     about = "Prepare, review and export evidence-backed applications",
-    after_help = "Examples:\n  canisend -w ./applications ws init --host codex\n  canisend -w ./applications ws upgrade\n  canisend app list\n  canisend app show -a APPLICATION_ID\n\nUse COMMAND --help for details. --json and --text work before or after commands, except mcp serve.",
+    before_help = "First time? Run canisend -w ./applications ws init --host codex\nFor Claude Code use --host claude. Returning? Open your workspace and run canisend app list.",
+    after_help = "Use COMMAND --help for details. --json and --text work before or after commands, except mcp serve.",
     disable_version_flag = true
 )]
 struct Cli {
@@ -303,14 +305,14 @@ enum DeliverableCommand {
 
 #[derive(Debug, Subcommand)]
 enum ReviewCommand {
-    /// Read current documents for review; requires private-read consent.
+    /// Read private drafts with --confirm-private-read. Use --text for paragraphs or --json for exact citations.
     #[command(visible_alias = "show")]
     Inspect(PrivateApplicationIdArgs),
 }
 
 #[derive(Debug, Subcommand)]
 enum ExportCommand {
-    /// List exported directories and document counts.
+    /// Find verified local exports and see which match the current application.
     List(ApplicationIdArgs),
     /// Verify an export directory and show its files.
     Show(ExportShowArgs),
@@ -525,7 +527,7 @@ struct ProfileSourceImportArgs {
 
 #[derive(Debug, Args)]
 struct HostConfigurationArgs {
-    /// Host to configure: codex, claude or generic.
+    /// Host to configure: codex, claude, antigravity or generic.
     #[arg(long, value_enum)]
     host: HostArgument,
     /// Skills location: this project or your user home.
@@ -928,7 +930,7 @@ fn execute(cli: Cli) -> CommandResult<CommandOutput> {
         } => export_show(workspace, arguments),
         Command::Host {
             command: HostCommand::Setup(arguments),
-        } => host_setup(workspace, arguments),
+        } => host_setup(workspace, arguments, SetupView::Full),
         Command::Host {
             command: HostCommand::Status(arguments),
         } => host_status(workspace, arguments),
@@ -1078,21 +1080,26 @@ fn workspace_init(
         "workspace.initialize.commit",
         "initialized",
         &data,
-        vec![
-            format!("Initialized CanISend Workspace at {}", path.display()),
-            format!("Workspace ID: {}", data.workspace_id),
-            format!("Workspace format: {}", data.workspace_format),
-            "Workflow Packs bind to individual Applications".to_owned(),
-        ],
+        vec![format!(
+            "Initialized CanISend Workspace at {}",
+            path.display()
+        )],
     )?;
     if let Some((host, scope)) = selection {
-        let setup = host_setup(Some(path.clone()), HostSetupArgs {
+        let options = HostSetupArgs {
             configuration: HostConfigurationArgs {
-                host, scope, executable: None, permission_profile: None,
+                host,
+                scope,
+                executable: None,
+                permission_profile: None,
             },
             guided: false,
-        }).map_err(|mut failure| {
-            let message = format!("Workspace initialized at {}; Skills setup failed: {}. Use host setup to retry installation.", path.display(), failure.error.message);
+        };
+        let setup = host_setup(Some(path.clone()), options, SetupView::Welcome).map_err(|mut failure| {
+            let message = format!(
+                "Workspace initialized at {}. Skills setup failed. {} Use host setup to retry installation.",
+                path.display(), failure.error.message
+            );
             failure.error.message.clone_from(&message);
             failure.human = message;
             failure
@@ -1101,7 +1108,7 @@ fn workspace_init(
         output.response.data.as_mut().expect("initialization data")["host_setup"] =
             setup.response.data.expect("host setup data");
     } else {
-        let guidance = "Skills were not installed by this invocation. Run host setup --host codex, claude, antigravity or generic; project scope installs into the selected Host’s Skills directory. Add --scope global for the corresponding directory in your home. Existing installations are preserved.";
+        let guidance = "To install Skills from this directory, run canisend host setup --host codex (or claude, antigravity, generic). Existing Skills were left unchanged.";
         output.response.next_actions.push(NextAction {
             action: "host.setup".to_owned(),
             description: guidance.to_owned(),
@@ -1292,9 +1299,42 @@ fn workspace_repair(workspace_path: Option<PathBuf>) -> CommandResult<CommandOut
     )
 }
 
+const FIRST_REQUEST: &str = "Use CanISend to prepare the documents in this brief from my notes. Flag missing facts and show me the drafts.";
+
+enum SetupView {
+    Welcome,
+    Full,
+}
+
+fn workspace_welcome(mcp: &AgentMcpConfigurationReadModel, scope: &str) -> Vec<String> {
+    let host = mcp.host.as_str();
+    let mut lines = vec![
+        format!("Skills ready for {host} ({scope}). Open this folder in your Host."),
+        "Share the brief and your notes, then paste this request.".to_owned(),
+        FIRST_REQUEST.to_owned(),
+        "Only have the brief? Ask for a checklist. For one draft, name the document and audience."
+            .to_owned(),
+        "For managed review and export, connect MCP from this folder first.".to_owned(),
+    ];
+    if let Some(command) = &mcp.registration_command {
+        lines.push(command.clone());
+    } else {
+        lines.push(format!(
+            "Merge into {} after review.\n{}",
+            mcp.configuration_target,
+            mcp.configuration_snippet.trim_end()
+        ));
+    }
+    lines.push(format!("Registration check — {}", mcp.verification_command));
+    lines.push("Reconnect and test a native approval form before managed work.".to_owned());
+    lines.push(format!("No permissions granted or Host settings changed. For details, run canisend host status --host {host} --scope {scope}"));
+    lines
+}
+
 fn host_setup(
     workspace_path: Option<PathBuf>,
     setup: HostSetupArgs,
+    view: SetupView,
 ) -> CommandResult<CommandOutput> {
     let operation = "host.setup";
     let arguments = setup.configuration;
@@ -1337,16 +1377,21 @@ fn host_setup(
     })
     .map_err(|error| app_adapter::failure(operation, error))?
     .data;
-    let skills_directory = skills.directory.clone();
-    let mut human = vec![
-        format!(
-            "Skills ready ({}; {})",
-            arguments.scope.as_str(),
-            host.as_str()
-        ),
-        format!("Skills directory: {}", skills_directory.display()),
-    ];
-    human.extend(host_configuration_guidance(&mcp));
+    let human = match view {
+        SetupView::Welcome => workspace_welcome(&mcp, arguments.scope.as_str()),
+        SetupView::Full => {
+            let mut lines = vec![
+                format!(
+                    "Skills ready ({}; {})",
+                    arguments.scope.as_str(),
+                    host.as_str()
+                ),
+                format!("Skills directory: {}", skills.directory.display()),
+            ];
+            lines.extend(host_configuration_guidance(&mcp));
+            lines
+        }
+    };
     let data = json!({
         "host": host,
         "scope": arguments.scope.as_str(),
@@ -1622,23 +1667,100 @@ fn application_list(workspace_path: Option<PathBuf>) -> CommandResult<CommandOut
         .map_err(|error| app_adapter::failure(operation, error))?
         .data;
     let human = if applications.is_empty() {
-        vec!["No Applications found".to_owned()]
+        vec![
+            "No Applications found. Try this in your connected Host with a brief and your notes."
+                .to_owned(),
+            FIRST_REQUEST.to_owned(),
+        ]
     } else {
         applications
             .iter()
             .map(|stored| {
+                let snapshot = &stored.snapshot;
                 format!(
-                    "{}  {}  [{}; revision {}; {:?}]",
-                    stored.snapshot.application.id,
-                    stored.snapshot.opportunity.title,
-                    stored.snapshot.pack.id,
-                    stored.snapshot.application.revision.get(),
-                    stored.snapshot.application.lifecycle
+                    "{}  [{}, {:?}, revision {}]\n  canisend app show -a {}",
+                    snapshot.opportunity.title,
+                    snapshot.pack.id,
+                    snapshot.application.lifecycle,
+                    snapshot.application.revision.get(),
+                    snapshot.application.id,
                 )
             })
             .collect()
     };
     success(operation, "current", &applications, human)
+}
+
+// Suggest a read from the current snapshot. Readiness and consent stay with the guarded operations.
+fn application_navigation(
+    snapshot: &canisend_contracts::ApplicationModelSnapshotV3,
+    proposed: usize,
+) -> (&'static str, &'static str) {
+    use canisend_contracts::{
+        ApplicationLifecycleV3 as Lifecycle, DeliverableStateV3 as State, PlanStateV3,
+    };
+    if matches!(
+        snapshot.application.lifecycle,
+        Lifecycle::Archived | Lifecycle::Completed | Lifecycle::Paused
+    ) {
+        return (
+            "application.list",
+            "Check the application status before resuming work",
+        );
+    }
+    if snapshot.requirements.is_empty() || proposed > 0 {
+        return (
+            "requirement.list",
+            "Check the brief and resolve outstanding requirements with your Host",
+        );
+    }
+    let Some(plan) = &snapshot.plan else {
+        return (
+            "application.pack.show",
+            "Match the requested documents to your evidence and identify gaps",
+        );
+    };
+    if plan.state == PlanStateV3::Stale {
+        return (
+            "plan.show",
+            "Revisit the plan with your Host before revising the documents",
+        );
+    }
+    if plan.state == PlanStateV3::Draft
+        || !plan.blockers.is_empty()
+        || snapshot.deliverables.is_empty()
+    {
+        return (
+            "plan.show",
+            "Check the plan, blockers and linked evidence before drafting",
+        );
+    }
+    let documents = &snapshot.deliverables;
+    if documents.iter().any(|item| item.state == State::Stale) {
+        return (
+            "deliverable.list",
+            "Update the stale documents before reviewing the set",
+        );
+    }
+    if documents.iter().all(|item| item.state == State::Approved) {
+        return (
+            "export.list",
+            "Check existing files against this revision before requesting a fresh export",
+        );
+    }
+    if documents
+        .iter()
+        .all(|item| item.state == State::ReviewRequired)
+    {
+        return (
+            "deliverable.list",
+            "Review the complete set with your Host before approval",
+        );
+    }
+    (
+        "deliverable.list",
+        "Check unfinished documents with your Host",
+    )
 }
 
 fn application_show(
@@ -1666,7 +1788,7 @@ fn application_show(
         || "not created".to_owned(),
         |plan| {
             format!(
-                "{:?}; decision {}; {} blocker(s)",
+                "{:?}, decision {}, {} blockers",
                 plan.state,
                 plan.decision
                     .as_ref()
@@ -1675,47 +1797,36 @@ fn application_show(
             )
         },
     );
-    // Navigation from current metadata, not permission or a claim of export readiness.
-    let (action, description) = if stored.snapshot.requirements.is_empty() || proposed > 0 {
-        (
-            "requirement.list",
-            "Review the current Requirements and decide only unfinished work through the Host",
-        )
-    } else if stored.snapshot.plan.is_none() {
-        (
-            "application.pack.show",
-            "Requirement decisions are complete; inspect the Pack catalog and associated Evidence before proposing a Plan",
-        )
-    } else if stored.snapshot.deliverables.is_empty() {
-        (
-            "plan.show",
-            "Inspect Plan state, decision and blockers; verify associated Evidence before preparing materials",
-        )
-    } else {
-        (
-            "deliverable.list",
-            "Inspect existing material states before revision or review; local export still requires current readiness and consent",
-        )
-    };
+    let (action, description) = application_navigation(&stored.snapshot, proposed);
     let mut human = vec![
         format!("Application: {}", stored.snapshot.opportunity.title),
         format!("Revision: {}", stored.snapshot.application.revision.get()),
-        format!("Requirements: {proposed} proposed; {confirmed} confirmed; {excluded} excluded"),
+        format!("Requirements: {proposed} pending, {confirmed} confirmed, {excluded} excluded"),
         format!("Plan: {plan}"),
-        format!("Deliverables: {}", stored.snapshot.deliverables.len()),
+        format!("Documents: {}", stored.snapshot.deliverables.len()),
     ];
     human.extend(stored.snapshot.deliverables.iter().map(|item| {
         format!(
-            "  {}: {:?} (revision {})",
-            item.kind.as_str(),
+            "  {} ({}): {:?} (revision {})",
+            item.title,
+            item.kind.local_id_str(),
             item.state,
             item.revision.get()
         )
     }));
+    let command = if action == "application.list" {
+        "app list".to_owned()
+    } else {
+        format!(
+            "{} -a {}",
+            action.replace('.', " "),
+            stored.snapshot.application.id
+        )
+    };
     let mut output = success(operation, "current", &stored, human)?;
     output.response.next_actions.push(NextAction {
         action: action.to_owned(),
-        description: description.to_owned(),
+        description: format!("{description}. From this workspace, run canisend {command}"),
     });
     Ok(output)
 }
@@ -2014,20 +2125,19 @@ fn plan_show(
     let root = app_adapter::workspace_root_v4(workspace_path, operation)?;
     let receipt = Application::show_plan_v4(&root, application_id)
         .map_err(|error| app_adapter::failure(operation, error))?;
-    let state = if receipt.data.plan.is_some() {
-        "Plan: current"
-    } else {
-        "Plan: not created"
-    };
     success(operation, &receipt.status, &receipt.data, {
         let mut lines = vec![
             format!("Application: {}", receipt.data.context.application_id),
             format!("Pack: {}", receipt.data.context.pack.id),
-            state.to_owned(),
         ];
+        if receipt.data.plan.is_none() {
+            lines.push(
+                "No plan yet. Check the brief and supporting evidence with your Host.".to_owned(),
+            );
+        }
         lines.extend(receipt.data.plan.iter().flat_map(|plan| {
             let mut details = vec![format!(
-                "State: {:?}; revision: {}",
+                "Plan: {:?} (revision {})",
                 plan.state,
                 plan.revision.get()
             )];
@@ -2050,6 +2160,10 @@ fn plan_show(
     })
 }
 
+fn progress_hint(application_id: &str) -> String {
+    format!("For the next step, run canisend app show -a {application_id} in this workspace.")
+}
+
 fn deliverable_list(
     workspace_path: Option<PathBuf>,
     application_id: &str,
@@ -2065,6 +2179,9 @@ fn deliverable_list(
             format!("Pack: {}", receipt.data.context.pack.id),
             format!("Deliverables: {count}"),
         ];
+        if count == 0 {
+            lines.push(progress_hint(application_id));
+        }
         lines.extend(receipt.data.deliverables.iter().map(|item| {
             format!(
                 "{}  {}  [{:?}; revision {}]",
@@ -2131,15 +2248,26 @@ fn review_inspect(
     success(operation, &receipt.status, &receipt.data, {
         let mut lines = vec![
             format!("Application: {application_id}"),
-            format!("Deliverables reviewed: {}", receipt.data.deliverables.len()),
-            "Submission performed: no".to_owned(),
+            format!("Documents for review: {}", receipt.data.deliverables.len()),
         ];
-        lines.extend(receipt.data.deliverables.iter().flat_map(|item| {
-            vec![
-                format!("\n## {}\n", item.deliverable.title),
-                item.content.clone(),
-            ]
-        }));
+        if receipt.data.deliverables.is_empty() {
+            lines.push(progress_hint(application_id.as_str()));
+        } else {
+            lines.push("Reading leaves approval and submission unchanged.".to_owned());
+        }
+        for item in &receipt.data.deliverables {
+            let document = &item.deliverable;
+            lines.push(format!(
+                "\n## {} ({:?}, revision {})\n",
+                document.title,
+                document.state,
+                document.revision.get()
+            ));
+            lines.extend(document_text::lines(
+                document.media_type.as_deref(),
+                &item.content,
+            ));
+        }
         lines
     })
 }
@@ -2153,18 +2281,40 @@ fn export_list(
     let receipt = Application::list_exports_v4(&root, application_id)
         .map_err(|error| app_adapter::failure(operation, error))?;
     success(operation, &receipt.status, &receipt.data, {
+        let context = &receipt.data.context;
         let mut lines = vec![
-            format!("Application: {}", receipt.data.context.application_id),
+            format!(
+                "Application: {} (revision {})",
+                context.application_id,
+                context.application_revision.get()
+            ),
             format!("Verified local exports: {}", receipt.data.exports.len()),
         ];
-        lines.extend(receipt.data.exports.iter().map(|item| {
-            format!(
-                "{}  [{} documents; revision {}]",
-                item.destination,
-                item.document_count,
-                item.application_revision.get()
-            )
-        }));
+        let (current, previous): (Vec<_>, Vec<_>) = receipt.data.exports.iter().partition(|item| {
+            context.matches_snapshot(item.application_revision, &item.snapshot_sha256)
+        });
+        if current.is_empty() {
+            lines.push(
+                "No export matches this snapshot. Request a local export in your Host when ready."
+                    .to_owned(),
+            );
+            lines.push(progress_hint(application_id));
+        }
+        for (label, items) in [("Current snapshot", current), ("Other snapshots", previous)] {
+            if items.is_empty() {
+                continue;
+            }
+            lines.push(label.to_owned());
+            for item in items {
+                lines.push(format!(
+                    "  {}  (revision {}, {} PDF{})",
+                    item.destination,
+                    item.application_revision.get(),
+                    item.document_count,
+                    if item.document_count == 1 { "" } else { "s" }
+                ));
+            }
+        }
         lines
     })
 }
@@ -2180,6 +2330,18 @@ fn export_show(
             .map_err(|error| app_adapter::failure(operation, error))?;
     success(operation, &receipt.status, &receipt.data, {
         let mut lines = vec![
+            if receipt.data.context.matches_snapshot(
+                receipt.data.manifest.application_revision,
+                &receipt.data.manifest.snapshot_sha256,
+            ) {
+                "Verified files match the current application snapshot.".to_owned()
+            } else {
+                format!(
+                    "These files belong to a different snapshot (export revision {}, current revision {}). Check the current application before using them.",
+                    receipt.data.manifest.application_revision.get(),
+                    receipt.data.context.application_revision.get()
+                )
+            },
             format!("Destination: {}", receipt.data.manifest.destination),
             format!(
                 "Verified documents: {}",
@@ -2187,14 +2349,14 @@ fn export_show(
             ),
             "Submission performed: no".to_owned(),
         ];
-        lines.extend(
-            receipt
-                .data
-                .manifest
-                .documents
-                .iter()
-                .map(|item| format!("{}  [{} pages]", item.relative_path, item.page_count)),
-        );
+        lines.extend(receipt.data.manifest.documents.iter().map(|item| {
+            format!(
+                "{}  [{} page{}]",
+                item.relative_path,
+                item.page_count,
+                if item.page_count == 1 { "" } else { "s" }
+            )
+        }));
         lines
     })
 }
@@ -2343,7 +2505,7 @@ fn human_success_lines(output: &CommandOutput) -> Vec<String> {
             .response
             .next_actions
             .iter()
-            .map(|action| format!("Next: {} — {}", action.action, action.description)),
+            .map(|action| format!("Next: {}", action.description)),
     );
     lines
 }

@@ -280,6 +280,9 @@ pub struct ResourceCatalogExportData {
 }
 
 pub const ACADEMIC_JOB_WORKFLOW_PACK_ID: &str = "org.canisend.academic-job";
+/// All shipped versions of both academic adapters use this alias group
+/// for the displayed name and PDF author.
+pub const ACADEMIC_JOB_FIELD_ALIASES: &[&[&str]] = &[&["candidate-name", "applicant-name", "name"]];
 pub const GENERIC_APPLICATION_WORKFLOW_PACK_ID: &str = "org.canisend.generic-application";
 
 #[derive(Debug, Clone, PartialEq, Eq)]

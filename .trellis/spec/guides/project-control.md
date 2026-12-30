@@ -34,32 +34,18 @@ smokes. Repeat a passing check only after a relevant change or new failure.
 `xtask source check` and Fast CI validate development; `xtask release check` retains
 full candidate qualification, freeze, dependency and actual Host requirements.
 
-The owner authorized npm testing prereleases independently of full native qualification.
-From 2026-09-08, `release.yml` could build from main and publish macOS ARM64 to `next`
-through npm OIDC, then verify registry bytes and a fresh installation. Beta.6 succeeded
-in run `34533668709` from `e9ba8ea7364dbad152482db7ba99a45a0273007d`.
-See [installation](../../../docs/guides/installation.md) for the current invocation.
-Only supplied platforms may be declared; this route does not qualify the full Beta
-matrix, publish Cargo/GitHub releases, or renew dependency exceptions.
+Use the [release record](../../../RELEASE.md#current-state) to distinguish the source
+candidate, registry testing packages and the qualified public checkpoint. It also
+retains the separate npm, Cargo and PyPI authorization history and exact run identities.
+Publish Cargo crates in dependency order. Verify registry bytes and fresh installation
+on each supplied platform before claiming publication. Testing publication does not
+renew dependency exceptions or qualify a full native release.
 
-On 2026-09-10 the owner separately authorized Cargo and PyPI testing publication.
-The eight public CLI crates at `1.0.0-beta.6` are published and registry-installed from source
-`d59984438c1a34e12743398b0d0ad0a5a953836d`; archive hashes and nine MCP tests passed.
-Use Cargo's dependency-ordered publishing for future versions. The main-only
-`pypi_only` path in `release.yml` built a native macOS ARM64 wheel using the existing
-`pypi` environment and OIDC binding. It leaves the Python product implementation retired.
-Verify registry bytes and installation before recording publication as complete; the same
-full-qualification and dependency-exception limits apply.
-
-On 2026-09-15 the owner moved **all macOS builds and tests to local execution**,
-including npm, PyPI and native packages; no self-hosted Actions runner is introduced.
-The previous macOS publishing jobs are now disabled. Use the
-[local macOS runbook](../../../docs/development/local-macos-validation.md).
-Linux/Windows automation is retained. Common quality/workspace checks run on Ubuntu
-under their legacy protected-check names; no remote protection is changed.
-Formal local evidence ingestion and publish-only handoff remain pending, so release
-promotion is blocked rather than accepting missing macOS evidence. Historical run
-IDs and qualification records must not be rewritten to represent local execution.
+Follow the [local macOS runbook](../../../docs/development/local-macos-validation.md).
+The September 19 exception permits the three hosted registry-only npm/PyPI jobs.
+Formal macOS validation remains local and promotion still requires evidence ingestion.
+Linux and Windows automation continues. The protected common checks with legacy macOS
+names run on Ubuntu. Retain the original host and build identity for all evidence.
 
 Fast CI and dependency assurance remain active. GUI checks and archived extended
 workflows remain paused under the owner's decision; see

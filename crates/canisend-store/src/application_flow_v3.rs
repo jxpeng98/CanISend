@@ -954,6 +954,8 @@ impl<'a> ApplicationFlowServiceV3<'a> {
             )?;
             let document = canisend_contracts::DeliverableDocumentV3::decode(&bytes)
                 .map_err(|error| StoreError::InvalidInput(error.to_owned()))?;
+            pack.validate_field_aliases(&document)
+                .map_err(StoreError::ApplicationModelConflict)?;
             canisend_core::validate_deliverable_document_v3(
                 descriptor,
                 &document,

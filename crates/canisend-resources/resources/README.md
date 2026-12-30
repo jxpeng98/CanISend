@@ -1,37 +1,46 @@
-# CanISend Workspace
+# Prepare an application with CanISend
 
-This Workspace can contain academic and generic Applications at the same time. Each Application
-chooses its own Workflow Pack; the Workspace itself has no mode.
+Open this folder in your AI Host. Share the instructions and the records you want it to
+use. You can start with just one of them. Try this request in your preferred language.
 
-## Start here
+> Use CanISend to prepare the documents in this brief from my notes. Flag missing facts and show me the drafts.
 
-1. Install Skills with `canisend --workspace . host setup --host HOST` if needed.
-   Select `codex`, `claude`, `antigravity` or `generic` and open this Workspace in your Host.
-   Codex and Antigravity share project Skills. Global Skills use `--scope global`.
-2. For a standalone CV, give your Agent notes or an existing CV and ask for an editable draft.
-   Ask for a PDF to compile it with the external Typst CLI. For managed application work,
-   apply the printed MCP registration command or configuration snippet, reconnect and
-   use `canisend-application-workflow`.
-3. If you have no prepared Profile, ask the Host: "Use canisend-workspace to help me build my
-   Profile through conversation. Ask a few questions at a time, show me factual summaries to
-   review, and save my progress." You can start before choosing an opportunity or Application.
-   The Host keeps editable drafts in `inputs/profile-interview/` by default, separates uncertain
-   details and future intentions, and reads those drafts when you resume. Without file tools,
-   it provides copyable text. Review the Profile before importing it with the required consent.
-   If you already have material, review and import your own Typst, Markdown, text, or JSON
-   Profile Source through the CLI or Host. `profile/profile-example.typ` is a fictional example;
-   see `canisend profile-source import --help`.
-4. Select a Workflow Pack and create an Application; see `canisend application create --help`.
-   The files in `examples/generic-v4/` are fictional intake references.
-5. For standalone Typst authoring, use the pinned `@preview` imports and CV, cover-letter and
-   statement examples in `canisend-materials`. The external Typst compiler resolves and caches
-   those packages; no template repository checkout is needed. CanISend-managed Deliverables
-   use their exact Pack's embedded templates through structured drafts and guarded export.
-   The desktop App is not required.
+## Choose a starting point
 
-Importing a Profile Source does not confirm Evidence or associate it with an Application.
-The Host guides those guarded steps after you choose an Application. Workspace backup preserves
-imported Profile Sources; keep a separate copy of unfinished interview drafts.
+| What you need | What to ask |
+| --- | --- |
+| A checklist | “Here is the call. What files are required, when are they due and what examples should I gather?” |
+| A single document | “Turn these notes into a one-page CV for a design role. Give me an editable copy.” |
+| A set of documents | “Use this fellowship call and my CV. Draft the requested files, check them together and ask before exporting local PDFs.” |
+| Feedback only | “Compare my drafts with the instructions. Show the three most important changes and leave my files alone.” |
+| Help getting started | “I have no CV. Ask me about one relevant project and help me record what I did.” |
+| A revision | “Continue my fellowship application. The length limit changed. Update affected documents and keep the earlier export.” |
+
+For a full application, expect a short list of files and gaps, drafts grounded in your
+records, then review and local export if requested. You decide what to share and submit.
+CanISend never uploads or submits your application.
+
+## Connect and return
+
+- If Skills are missing, run `canisend host setup --host codex` here. Other options are
+  `claude`, `antigravity` and `generic`. Codex and Antigravity share project Skills.
+  For a global installation add `--scope global`.
+- Standalone drafts can start immediately. For PDFs, follow the CV, cover-letter and
+  statement examples in `canisend-materials`. They use the external Typst compiler
+  and pinned `@preview` imports.
+- For managed work, use the MCP command or configuration from setup, reconnect and test a
+  native form. Use `canisend host status --host codex` with your chosen Host and scope
+  to see the instructions again. Managed PDFs use embedded templates and fonts.
+- Return to this folder and name the application. Use `canisend app list` to find its ID
+  and `canisend app show -a ID` for progress. Academic and generic applications can share
+  a workspace. Each has its own Workflow Pack, evidence links and review history.
+
+## Keep your records safe
+
+Save unfinished Profile interview drafts in `inputs/profile-interview/` and back them up
+separately. Review your Profile before importing it. A Profile Source import alone grants
+no evidence confirmation or application link. See `canisend profile-source import --help`.
+The samples in `profile/profile-example.typ` and `examples/generic-v4/` are fictional.
 
 `canisend.toml` and `.canisend/` are authoritative. The `applications/`, `jobs/`, and `agent/`
 projection folders start empty and are populated by CanISend operations; do not add private

@@ -231,7 +231,9 @@ pub enum ApprovalBrokerError {
         expected: ApprovalKind,
         actual: ApprovalKind,
     },
-    #[error("approval belongs to a different Workspace or workflow Pack")]
+    #[error(
+        "approval no longer matches the current context or revision. Read the current state and preview any remaining change again"
+    )]
     WrongContext,
     #[error("approval cannot be restored because its token is already live")]
     RestoreCollision,

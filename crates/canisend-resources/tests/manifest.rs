@@ -435,6 +435,23 @@ fn host_packs_are_self_contained_versioned_and_integrity_manifested() {
 }
 
 #[test]
+fn materials_follow_the_bound_validator_instead_of_a_fixed_pack_version() {
+    let skill = std::str::from_utf8(get(ResourceId::SkillCanisendMaterials).bytes).unwrap();
+    assert!(skill.contains("required_evidence_fields"));
+    assert!(skill.contains("bound Pack"));
+    assert!(skill.contains("candidate-name"));
+    assert!(skill.contains("applicant-name"));
+    assert!(skill.contains("placeholder-free"));
+    assert!(
+        !skill
+            .to_ascii_lowercase()
+            .split("academic pack ")
+            .skip(1)
+            .any(|tail| tail.starts_with(|ch: char| ch.is_ascii_digit()))
+    );
+}
+
+#[test]
 fn agent_v4_skills_cover_the_canonical_tasks_once_without_host_drift() {
     let model: AgentTaskResourceModelV4 =
         serde_json::from_slice(get(ResourceId::AgentV4TaskResourceModel).bytes)

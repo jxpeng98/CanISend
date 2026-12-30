@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use canisend_contracts::WorkflowPackManifest;
+use canisend_contracts::{ApplicationPackBindingV3, WorkflowPackManifest};
 use canisend_core::{
     VerifiedWorkflowPackBundle, WorkflowPackByteLoader, WorkflowPackCapabilityRegistry,
     WorkflowPackOrigin, WorkflowPackRegistry, WorkflowPackRuntime,
@@ -18,15 +18,7 @@ impl Application {
         application_id: &str,
     ) -> Result<ActionReceipt<WorkflowPackManifest>, ApplicationError> {
         let stored = Self::application_model_v4(workspace_root, application_id)?.data;
-        let binding = &stored.snapshot.pack;
-        let registry = built_in_workflow_pack_registry()?;
-        let pack = registry
-            .resolve_exact(&binding.id, &binding.version, &binding.content_digest)
-            .map_err(|error| {
-                ApplicationError::ResourceIntegrity(format!(
-                    "Application references an unavailable or substituted workflow Pack: {error}"
-                ))
-            })?;
+        let pack = resolve_exact_pack(&stored.snapshot.pack)?;
         Ok(ActionReceipt::new(
             "application.pack.show",
             "current",
@@ -34,6 +26,27 @@ impl Application {
             pack.manifest().clone(),
         ))
     }
+}
+
+pub(crate) fn resolve_exact_pack(
+    binding: &ApplicationPackBindingV3,
+) -> Result<&'static VerifiedWorkflowPackBundle, ApplicationError> {
+    // Only immutable, verified built-ins are shared across requests. Each
+    // lookup still checks the caller's exact ID, version and content digest.
+    static REGISTRY: std::sync::OnceLock<WorkflowPackRegistry> = std::sync::OnceLock::new();
+    let registry = if let Some(registry) = REGISTRY.get() {
+        registry
+    } else {
+        let verified = built_in_workflow_pack_registry()?;
+        REGISTRY.get_or_init(|| verified)
+    };
+    registry
+        .resolve_exact(&binding.id, &binding.version, &binding.content_digest)
+        .map_err(|error| {
+            ApplicationError::ResourceIntegrity(format!(
+                "Application references an unavailable or substituted workflow Pack: {error}"
+            ))
+        })
 }
 
 pub fn built_in_academic_job_pack() -> Result<VerifiedWorkflowPackBundle, ApplicationError> {
@@ -106,7 +119,7 @@ fn historical_academic_packs() -> Result<Vec<VerifiedWorkflowPackBundle>, Applic
                     "historical Pack identity differs".to_owned(),
                 ));
             }
-            Ok(bundle)
+            Ok(bind_template_fields(bundle))
         })
         .collect()
 }
@@ -130,7 +143,15 @@ fn load_built_in_pack(
         &WorkflowPackCapabilityRegistry::built_in(),
     )
     .map_err(|error| ApplicationError::ResourceIntegrity(error.to_string()))?;
-    Ok(verified.into_bundle())
+    Ok(bind_template_fields(verified.into_bundle()))
+}
+
+fn bind_template_fields(bundle: VerifiedWorkflowPackBundle) -> VerifiedWorkflowPackBundle {
+    if bundle.snapshot().id().as_str() == ACADEMIC_JOB_WORKFLOW_PACK_ID {
+        bundle.with_field_aliases(canisend_resources::ACADEMIC_JOB_FIELD_ALIASES)
+    } else {
+        bundle
+    }
 }
 
 #[cfg(test)]
@@ -149,6 +170,49 @@ mod tests {
     };
 
     use super::*;
+
+    #[test]
+    fn name_alias_checks_follow_academic_templates_including_archived_versions() {
+        let mut packs = historical_academic_packs().unwrap();
+        packs.push(built_in_academic_job_pack().unwrap());
+        let value = |text: &str| {
+            serde_json::json!({
+                "text":text, "role":"non-factual", "evidence":[], "requirements":[]
+            })
+        };
+        let document = |name: &str| {
+            serde_json::from_value(serde_json::json!({
+                "format":"canisend.deliverable-document/v3",
+                "fields":[{"key":"applicant-name","value":value(name)},
+                          {"key":"candidate-name","value":value("Original")}],
+                "sections":[{"id":"intro","body":value("Introduction")}],
+                "unresolved_fields":[]
+            }))
+            .unwrap()
+        };
+        let same = document("Original");
+        let conflict = document("Different");
+        let aliases = canisend_resources::ACADEMIC_JOB_FIELD_ALIASES[0].join("\", \"");
+        let keys = format!("(\"{aliases}\")");
+        for pack in packs {
+            for path in [
+                "templates/modernpro-cv.typ",
+                "templates/modernpro-coverletter.typ",
+            ] {
+                let template = &pack.resources()
+                    [&canisend_contracts::SafeRelativePath::try_new(path).unwrap()];
+                assert!(std::str::from_utf8(template).unwrap().contains(&keys));
+            }
+            pack.validate_field_aliases(&same).unwrap();
+            let error = pack.validate_field_aliases(&conflict).unwrap_err();
+            assert!(error.contains("candidate-name"));
+            assert!(!error.contains("Different"));
+        }
+        built_in_generic_application_pack()
+            .unwrap()
+            .validate_field_aliases(&conflict)
+            .unwrap();
+    }
 
     #[test]
     fn application_pack_manifest_returns_complete_exact_catalogs_without_mutation() {
@@ -581,18 +645,19 @@ mod tests {
         );
     }
 
-    #[test]
-    fn template_upgrade_reopens_an_application_with_its_original_pack() {
-        let root =
-            std::env::temp_dir().join(format!("canisend-template-upgrade-{}", std::process::id()));
-        Application::initialize_workspace_v4(&root).expect("new isolated workspace");
-        let old = historical_academic_packs().expect("history").remove(0);
+    fn historical_application(root: &Path, version: &str) -> crate::StoredApplicationModelV3 {
+        Application::initialize_workspace_v4(root).expect("new isolated workspace");
+        let old = historical_academic_packs()
+            .expect("history")
+            .into_iter()
+            .find(|pack| pack.snapshot().version().as_str() == version)
+            .expect("archived academic Pack");
         let created = {
-            let mut workspace = crate::application::open_workspace_v4(&root).expect("workspace");
+            let mut workspace = crate::application::open_workspace_v4(root).expect("workspace");
             canisend_store::ApplicationFlowServiceV3::new(
                 &mut workspace.database,
                 &workspace.blobs,
-                &root,
+                root,
             )
             .create(
                 &old,
@@ -618,17 +683,190 @@ mod tests {
         };
         let id = created.snapshot.application.id.as_str();
         assert_eq!(
-            Application::application_pack_manifest_v4(&root, id)
+            Application::application_pack_manifest_v4(root, id)
                 .expect("new binary resolves historical Pack")
                 .data,
             *old.manifest()
         );
         assert_eq!(
-            Application::application_model_v4(&root, id)
+            Application::application_model_v4(root, id)
                 .expect("reopen original application")
                 .data,
             created
         );
+        created
+    }
+
+    #[test]
+    fn template_upgrade_reopens_an_application_with_its_original_pack() {
+        let root =
+            std::env::temp_dir().join(format!("canisend-template-upgrade-{}", std::process::id()));
+        let original = historical_application(&root, "1.0.0");
+        assert_eq!(original.snapshot.pack.version.as_str(), "1.0.0");
+        std::fs::remove_dir_all(root).expect("remove isolated fixture");
+    }
+
+    #[test]
+    fn template_upgrade_retains_the_beta13_pack_through_confirmation() {
+        let root =
+            std::env::temp_dir().join(format!("canisend-template-confirm-{}", std::process::id()));
+        let created = historical_application(&root, "1.0.3");
+        let id = &created.snapshot.application.id;
+        let broker = crate::ApplicationMutationApprovalBrokerV4::default();
+        let preview = broker
+            .preview_requirement_confirmation(
+                &root,
+                id,
+                crate::ApplicationRequirementConfirmRequestV4 {
+                    expected_revision: created.snapshot.application.revision,
+                    decisions: BTreeMap::from([(
+                        created.snapshot.requirements[0].id.clone(),
+                        crate::RequirementDecisionV4::Confirm,
+                    )]),
+                },
+            )
+            .expect("preview against the archived Pack");
+        assert_eq!(preview.preview.data.context.pack, created.snapshot.pack);
+        broker
+            .confirmation_preview(
+                &root,
+                id,
+                &preview.preview_token,
+                &preview.preview.data.preview_sha256,
+                crate::ApprovalKind::ApplicationRequirementConfirmation,
+            )
+            .expect("review archived Pack approval");
+        let confirmed = broker
+            .commit_requirement_confirmation(
+                &root,
+                id,
+                &preview.preview_token,
+                &preview.preview.data.preview_sha256,
+                true,
+            )
+            .expect("confirm without rebinding")
+            .data;
+        assert_eq!(confirmed.snapshot.pack, created.snapshot.pack);
+        assert_eq!(confirmed.snapshot.application.revision.get(), 2);
+        assert_eq!(
+            confirmed.snapshot.requirements[0].confirmation,
+            canisend_contracts::RequirementConfirmationV3::Confirmed
+        );
+        std::fs::remove_dir_all(root).expect("remove isolated fixture");
+    }
+
+    #[test]
+    fn template_upgrade_reexports_approved_documents_with_the_original_rules_and_templates() {
+        use crate::{PrivateExportConsent, PrivateReadConsent};
+        use canisend_contracts::{ExecutionMode, PlannedDeliverableDispositionV3};
+
+        let root =
+            std::env::temp_dir().join(format!("canisend-template-export-{}", std::process::id()));
+        // This Pack predates required identity fields. The current rules would reject these drafts.
+        let created = historical_application(&root, "1.0.2");
+        let id = &created.snapshot.application.id;
+        let kinds = ["cover-letter", "cv"].map(|kind| WorkflowPackItemId::try_new(kind).unwrap());
+        let planned = Application::plan_application_flow_v3(
+            &root,
+            id.as_str(),
+            crate::ApplicationFlowPlanRequestV3 {
+                expected_revision: created.snapshot.application.revision,
+                decision: WorkflowPackItemId::try_new("proceed").unwrap(),
+                deliverables: kinds
+                    .iter()
+                    .map(|kind| crate::ApplicationFlowPlannedDeliverableV3 {
+                        kind: kind.clone(),
+                        disposition: PlannedDeliverableDispositionV3::Required,
+                        rationale: "Required by the archived Pack".to_owned(),
+                        constraints: Vec::new(),
+                        execution_mode: Some(ExecutionMode::HostAgent),
+                    })
+                    .collect(),
+            },
+        )
+        .expect("historical plan");
+        let drafted = Application::compose_application_flow_v3(
+            &root,
+            id.as_str(),
+            crate::ApplicationFlowComposeRequestV3 {
+                expected_revision: planned.data.commit.stored.snapshot.application.revision,
+                deliverables: kinds
+                    .into_iter()
+                    .map(|kind| crate::ApplicationFlowDeliverableDraftV3 {
+                        title: kind.to_string(),
+                        kind,
+                        media_type: canisend_contracts::DELIVERABLE_DOCUMENT_MEDIA_TYPE_V3
+                            .to_owned(),
+                        content: serde_json::json!({
+                            "format": "canisend.deliverable-document/v3", "fields": [],
+                            "sections": [{"id": "body", "heading": null, "body": {
+                                "text": "Synthetic material.", "role": "non-factual",
+                                "evidence": [], "requirements": []
+                            }}], "unresolved_fields": []
+                        })
+                        .to_string(),
+                    })
+                    .collect(),
+            },
+        )
+        .expect("historical drafts");
+        let broker = crate::ApplicationMutationApprovalBrokerV4::default();
+        let read = Some(PrivateReadConsent::granted_by_user());
+        let review = broker
+            .preview_review_disposition(
+                &root,
+                id,
+                crate::ApplicationFlowApproveRequestV3 {
+                    expected_revision: drafted.data.commit.stored.snapshot.application.revision,
+                },
+                read,
+            )
+            .expect("review archived drafts");
+        let approved = broker
+            .commit_review_disposition(
+                &root,
+                id,
+                &review.preview_token,
+                &review.preview.data.preview_sha256,
+                true,
+                read,
+            )
+            .expect("approve archived drafts")
+            .data;
+        let request = |name| {
+            crate::ApplicationFlowExportRequestV3::try_new(
+                id.as_str(),
+                approved.snapshot.application.revision.get(),
+                &format!("applications/{id}/exports/{name}"),
+            )
+            .unwrap()
+        };
+        let consent = Some(PrivateExportConsent::granted_by_user());
+        let original = Application::export_application_flow_v3(&root, request("original"), consent)
+            .expect("reference export from exact Pack")
+            .data
+            .render;
+        let preview = broker
+            .preview_export_prepare(&root, id, request("reopened"), consent)
+            .expect("preview a new export");
+        let exported = broker
+            .commit_export_prepare(
+                &root,
+                id,
+                &preview.preview_token,
+                &preview.preview.data.preview_sha256,
+                true,
+                consent,
+            )
+            .expect("export with a fresh approval")
+            .data
+            .render;
+        assert_eq!(exported.pack, created.snapshot.pack);
+        assert_eq!(exported.snapshot_sha256, approved.snapshot_sha256);
+        assert_eq!(exported.documents.len(), 2);
+        for (actual, reference) in exported.documents.iter().zip(&original.documents) {
+            assert_eq!(actual.pdf_sha256, reference.pdf_sha256);
+        }
         std::fs::remove_dir_all(root).expect("remove isolated fixture");
     }
 

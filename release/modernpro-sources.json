@@ -8,6 +8,7 @@
     "source_sha256": "5e9473021a5efe12a034be25a7c8ec64ca2bbd16b6f3a502d8c77b61c9e0d9a0",
     "source_bytes": 37674,
     "source_patches": [],
+    "compiler": "0.15.0",
     "version": "2.2.0"
   },
   "modernpro-coverletter": {
@@ -19,6 +20,7 @@
     "source_sha256": "494eb17ece6c7a48e5c99dc70a35c944cee4183aba59fc676ba65a484100ea66",
     "source_bytes": 28284,
     "source_patches": [],
+    "compiler": "0.15.0",
     "version": "1.1.0"
   }
 }

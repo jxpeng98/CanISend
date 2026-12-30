@@ -1,5 +1,6 @@
 use std::{
     fmt::Write as _,
+    sync::LazyLock,
     time::{Duration, Instant},
 };
 
@@ -11,10 +12,26 @@ use canisend_core::{RenderError, RenderExecutor, RenderedPdfOutput};
 use canisend_resources::{ResourceDescriptor, ResourceId, get};
 use thiserror::Error;
 use typst_as_lib::{TypstAsLibError, TypstEngine};
+use typst_layout::PagedDocument;
+use typst_library::{
+    foundations::Bytes,
+    layout::{Frame, FrameItem},
+    text::Font,
+};
 
 pub const MAX_TYPST_SOURCE_BYTES: usize = 1024 * 1024;
 pub const MAX_RENDER_PDF_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_RENDER_MILLIS: u128 = 10_000;
+
+// Read only embedded, release-pinned data. Font handles share the immutable
+// backing bytes, but every render still gets an isolated document and world.
+static EMBEDDED_FONTS: LazyLock<Vec<Font>> = LazyLock::new(|| {
+    const HAN: &[u8] = include_bytes!("../fonts/CanISendHan-Regular.ttf");
+    typst_assets::fonts()
+        .chain([HAN])
+        .flat_map(|data| Font::iter(Bytes::new(data)))
+        .collect()
+});
 
 const CROSS_PLATFORM_RENDER_PROBE: &str = r#"
 #set page(paper: "a4", margin: 22mm)
@@ -22,7 +39,7 @@ const CROSS_PLATFORM_RENDER_PROBE: &str = r#"
 
 = CanISend cross-platform acceptance
 
-Unicode: résumé — Ελληνικά — Кириллица — naïve façade.
+Unicode: résumé — Ελληνικά — Кириллица — naïve façade — 中文简历。
 
 Mathematics: $ sum_(i=1)^n i = (n(n+1))/2 $ and $ integral_0^1 x^2 dif x = 1/3 $.
 
@@ -413,12 +430,13 @@ impl EmbeddedTypstCompiler {
         let started = Instant::now();
         let engine = TypstEngine::builder()
             .main_file(source)
-            .fonts(typst_assets::fonts())
+            .fonts(EMBEDDED_FONTS.iter().cloned())
             .build();
-        let compiled = engine.compile();
+        let compiled = engine.compile::<PagedDocument>();
         let warning_count = compiled.warnings.len();
         let document = compiled.output.map_err(safe_compile_error)?;
         enforce_time_budget(started.elapsed())?;
+        ensure_glyph_coverage(&document)?;
         let bytes = typst_pdf::pdf(&document, &Default::default()).map_err(|diagnostics| {
             EmbeddedRenderError::PdfExportFailed {
                 diagnostic_count: diagnostics.len(),
@@ -439,6 +457,25 @@ impl EmbeddedTypstCompiler {
             elapsed,
         })
     }
+}
+
+// Typst may emit .notdef (glyph 0) without a warning. Inspect the shaped
+// glyphs after fallback, including nested frames, before producing PDF bytes.
+fn ensure_glyph_coverage(document: &PagedDocument) -> Result<(), EmbeddedRenderError> {
+    for (index, page) in document.pages().iter().enumerate() {
+        if has_missing_glyph(&page.frame) {
+            return Err(EmbeddedRenderError::MissingGlyph { page: index + 1 });
+        }
+    }
+    Ok(())
+}
+
+fn has_missing_glyph(frame: &Frame) -> bool {
+    frame.items().any(|(_, item)| match item {
+        FrameItem::Group(group) => has_missing_glyph(&group.frame),
+        FrameItem::Text(text) => text.glyphs.iter().any(|glyph| glyph.id == 0),
+        _ => false,
+    })
 }
 
 impl RenderExecutor for EmbeddedTypstCompiler {
@@ -627,6 +664,7 @@ mod tests {
         assert!(text.contains("résumé"));
         assert!(text.contains("Ελληνικά"));
         assert!(text.contains("Кириллица"));
+        assert!(text.contains("中文简历"));
         assert!(text.contains("example.edu/jobs"));
         assert!(text.contains("Explicit second page"));
     }
@@ -643,6 +681,35 @@ Missing user font behavior remains deterministic."#,
         assert_eq!(rendered.page_count(), 1);
         let text = pdf_extract::extract_text_from_mem(rendered.bytes()).expect("fallback PDF text");
         assert!(text.contains("Missing user font behavior"));
+    }
+
+    #[test]
+    fn missing_glyphs_block_pdf_export_without_echoing_private_text() {
+        let mut compiler = EmbeddedTypstCompiler::new();
+        let source = "First page.\n#pagebreak()\n#rotate(5deg)[Private sentinel \u{10348}]";
+        let error = compiler.render_pdf(source).expect_err("missing glyph");
+        assert_eq!(error, RenderError::MissingGlyph { page: 2 });
+        let message = error.to_string();
+        assert!(message.contains("page 2"));
+        assert!(!message.contains("Private sentinel"));
+        assert!(!message.contains('\u{10348}'));
+
+        compiler
+            .render_pdf("#let unused = [\u{10348}]\nOnly this text is rendered.")
+            .expect("unsupported characters outside rendered content are harmless");
+    }
+
+    #[test]
+    fn missing_chinese_glyphs_are_detected_with_only_the_base_fonts() {
+        let engine = typst_as_lib::TypstEngine::builder()
+            .main_file("中文")
+            .fonts(typst_assets::fonts())
+            .build();
+        let document = engine.compile().output.expect("layout completes");
+        assert_eq!(
+            super::ensure_glyph_coverage(&document),
+            Err(RenderError::MissingGlyph { page: 1 })
+        );
     }
 
     #[test]

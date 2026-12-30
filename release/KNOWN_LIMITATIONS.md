@@ -22,6 +22,8 @@ preserve the `0.6.x` command tree, or implement `canisend.agent/v1`.
 ## Rendering boundaries
 
 - The renderer compiles only CanISend's embedded template with escaped structured inputs and embedded fonts.
+- CanISend Han supplies common Chinese characters in regular weight. Unsupported glyphs stop PDF export
+  and identify the affected page. Check the original spelling before editing or approving a revision.
 - User-authored Typst, external files, packages, bibliography/XML/YAML input, system fonts, and user fonts are not
   supported. Enabling any of these surfaces requires a new security review.
 - OCR, GUI automation, portal automation, and Linux arm64 packages are outside the `1.0` release scope.

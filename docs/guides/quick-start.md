@@ -1,25 +1,69 @@
-# Quick start: one Workspace, independently Pack-bound Applications
+# Prepare your first application
 
-This walkthrough uses clean Workspace v4 and Agent v4. Start with the
-[installation guide](installation.md), then check your binary's version: GitHub native
-downloads and npm testing releases may provide different versions and capabilities.
-The [CLI reference](cli-reference.md) lists every command, shortcuts and output options
-in the current development source. Existing long command names remain supported.
+After [installation](installation.md), choose a private folder and your AI Host.
+With the current testing CLI, run this once for a new workspace.
 
-CanISend is local-first. Keep every Workspace in a user-controlled private directory. It never
-logs in, uploads, or submits an Application; every successful export receipt keeps
-`submission_performed: false`.
+```sh
+canisend -w ./applications ws init --host codex
+```
+
+Replace `codex` with `claude`, `antigravity` or `generic` as needed. Open `./applications`
+in your Host. For a managed application, follow the printed registration command or
+configuration from that folder and reconnect. Setup alone grants no consent. Use
+`canisend host status --host codex` inside the folder with your chosen Host for details.
+
+**Already set up?** Open the original folder and run `canisend app list`. If your Host
+shows different applications, compare `canisend ws status` with the workspace ID your Host
+reads via `canisend_workspace_status`. Stop if they differ. Update any old relative path
+in the Host's CanISend entry using the full path from `host status`, then reconnect and
+check again before sharing private materials.
+
+## Ask for the result you need
+
+Share the instructions and any notes, CV or draft you want the Host to use. Try this
+request in your own language.
+
+> Use CanISend to prepare the documents in this brief from my notes. Flag missing facts and show me the drafts.
+
+| Situation | Example request |
+| --- | --- |
+| Academic job | “Use the advert and my CV. Draft the required statements and letter, checking dates and roles across the set.” |
+| Industry job | “Tailor my résumé to this posting. Tell me which requirements my examples leave unclear.” |
+| Grant | “Draft the project narrative and budget note. Flag any cost that needs a source.” |
+| Admission | “Use my project notes for the personal statement and explain what belongs in the portfolio.” |
+| Tender | “Map each mandatory criterion to the proposal or compliance note. Flag unsupported claims.” |
+| Internal review | “Prepare the case for promotion and a chronology. Separate my contributions from the team's.” |
+
+**Only have the instructions?** Ask for the required files, limits and strongest examples
+to gather. **No records yet?** Start with one project and a [short interview](agent-integration.md#build-a-profile-from-conversation).
+**Already have drafts?** Ask for feedback only to leave files unchanged.
+
+For a full set, check the proposed files and gaps, then review the drafts. When ready,
+ask for verified local PDFs. You control private access and export. CanISend never
+submits for you. To resume, name the application in the same folder. The
+[CLI reference](cli-reference.md) explains how to check progress and revise it.
+
+### Try a short application without personal files
+
+In a practice folder, start with this fictional brief.
+
+> The River Fund requires a 300-word project narrative and a one-page budget note.
+> Funding is capped at £500. What do I need to prepare? Give me a checklist first.
+
+Look for both files, their limits and a question about the project. Then add a few facts.
+
+> I scheduled four pilot workshops. We expect 30 people in total. The venue quoted
+> £80 per workshop. Printing costs are unknown. Draft both documents and flag gaps.
+
+Check that attendance is a forecast, venue hire totals £320 and printing stays unpriced.
+Try closing the conversation and asking to continue the saved River Fund application.
+If a figure changes, correct it once and review both files. When you authorize a local
+export, ask for the exact PDF paths. In `canisend export list -a ID --text`, use the
+directory under **Current snapshot**. Get the application ID from `canisend app list`.
 
 ## Start with just a CV
 
-In a source build, install the Skills into the directory you will open in your Agent:
-
-```sh
-canisend --workspace ./my-cv workspace init --host codex
-```
-
-Choose `claude` for Claude Code, `antigravity` for Google Antigravity or `generic` for
-another local Agent. Open `./my-cv` in that Host, supply your notes or existing CV, and ask:
+Use the same folder and Skills. Supply your notes or existing CV and ask your Host.
 
 > Use my attached notes to draft a one-page English CV. Save an editable source and a PDF.
 > Keep my dates and roles as supplied and flag anything I should check.
@@ -50,6 +94,13 @@ Their manager handled vendor follow-up.
 | CV, first experience bullet | “Reconciled conflicting equipment bookings for three lab teams and circulated the weekly schedule.” |
 | Cover letter | “When a packing slip did not match the order, I flagged the discrepancy to the lab manager, who handled vendor follow-up. I would bring that attention to handoffs to your operations team.” |
 | Recruiter review | Keep the scheduling example prominent. Verify written Spanish before claiming it. Ask whether the applicant personally handled any suppliers. Leave SAP off the CV if unused, and shorten unrelated poster presentations. |
+
+## Optional CLI walkthrough
+
+The steps below show the underlying commands using a **separate example workspace**.
+Skip them if you are already working in your Host. Check your installed version before
+starting. Native downloads and testing releases may expose different options.
+Successful local exports report `submission_performed: false`.
 
 ## 1. Verify the binary and initialize once
 
