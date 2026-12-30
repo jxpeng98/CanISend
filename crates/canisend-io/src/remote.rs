@@ -625,6 +625,16 @@ mod tests {
     }
 
     #[test]
+    fn imported_html_keeps_readable_link_text_without_terminal_controls() {
+        let text = normalize_html_document(
+            b"<p>Read the <a href=\"https://example.org/guide&#27;\">application guide</a>.</p>",
+        )
+        .expect("HTML normalization");
+        assert!(text.contains("application guide"));
+        assert!(!text.contains('\u{1b}'));
+    }
+
+    #[test]
     fn local_server_covers_redirect_size_mime_timeout_and_private_address_policy() {
         let body = "<!doctype html><html><body><h1>Economics role</h1></body></html>";
         let (url, server) = serve(vec![

@@ -92,6 +92,25 @@ The review deadline was 2026-12-15. All 15 exceptions expired on 2026-12-16.
 The graph review above did not extend owner authorization. Check the
 [machine record](../../release/dependency-advisory-exceptions.json) for subsequent decisions.
 
+### Beta.15 registry review on 2026-12-30
+
+The initial six-target scan failed on RUSTSEC-2026-0736 in the HTML import path.
+Both lockfiles now select html2text 0.17.5 and the workspace requires that patch.
+The desktop graph also replaces yanked field-offset 0.3.6 with 0.3.8. The resulting
+767-package fingerprint is
+`0915a81b9e412c77712a87f8e12e8a33d216b502cb835bd99e9caed8292a280a`.
+With RustSec revision `55fbfd28e673c42dbf029e5ad0271f8b8c68d22f`, cargo-deny
+0.19.7 passed advisories, bans, licenses and sources. The remaining warnings were
+57 duplicate-version groups and two unused license allowances.
+
+Reverse trees confirmed all 15 existing exceptions. The six desktop entries are
+absent from the CLI graph. Typst retains the two YAML libraries, syntax assets,
+paste, font dependencies and citationberg via Hayagriva. The fixed projector
+still quotes text, embeds fonts and exposes no bibliography inputs. Feed timestamps
+still reach chrono. The affected quick-xml path remains restricted as described
+below. No new exception was added. The review is due 2027-01-13 and the exceptions
+expire 2027-01-14. Reassess immediately if input boundaries change.
+
 ## Vulnerability boundary
 
 `RUSTSEC-2026-0194` and `RUSTSEC-2026-0195` concern `quick-xml 0.38.4`, which remains in Typst's

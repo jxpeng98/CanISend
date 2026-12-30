@@ -5,6 +5,14 @@ identifies the packages currently available on npm `next`, Cargo and PyPI.
 
 ## Highlights
 
+- **Start with a brief.** Ask for a checklist or a set of drafts. Run `canisend app list`
+  in the original folder to resume. If an older Host entry uses a relative workspace
+  path, update it using `canisend host status --host codex` with your Host and reconnect.
+- **Review changes across the set.** After a correction, `app show` points to the next
+  step. With permission, `review show --text` displays paragraphs and citation counts.
+  Use `export list --text` to distinguish current PDFs from earlier versions. Add
+  `-a ID` to select your application.
+- **Update HTML imports.** This build includes html2text 0.17.5 for RUSTSEC-2026-0736.
 - **Resume an existing Application.** Approvals and exports use the original Pack ID,
   version and digest after an upgrade. New academic Applications still use Pack 1.0.4.
 - **Resolve conflicting names.** Approval and export stop if `candidate-name`, `name` and
