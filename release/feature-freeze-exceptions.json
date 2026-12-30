@@ -1324,6 +1324,14 @@
         "release/dependency-advisory-exceptions.json"
       ],
       "reason": "Patch RUSTSEC-2026-0736 on HTML import, replace the yanked desktop dependency and recheck the six-target lock graph for Beta.15."
+    },
+    {
+      "class": "release-blocker",
+      "commit": "19bc3f5547f43a66d788de0f26c404603a9545bf",
+      "paths": [
+        "scripts/lib/mcp_revision.sh"
+      ],
+      "reason": "Preserve the complete review comparison on Windows by trimming the jq record terminator."
     }
   ],
   "schema": "canisend.feature-freeze-exceptions/v1",
