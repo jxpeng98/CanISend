@@ -1821,8 +1821,7 @@ jobs:
           done
           expected="$(shasum "dist/npm-release/canisend-$NPM_RELEASE_VERSION.tgz" | awk '{print $1}')"
           test "$(jq -r .shasum dist/npm-release/registry.json)" = "$expected"
-          npm install --ignore-scripts --no-audit --no-fund --cache "$RUNNER_TEMP/npm-registry-cache" \
-            --prefix "$RUNNER_TEMP/npm-registry" "canisend@$NPM_RELEASE_VERSION"
+          bash packaging/npm/install-registry.sh "$NPM_RELEASE_VERSION"
           installed="$RUNNER_TEMP/npm-registry/node_modules/canisend"
           cmp target/release/canisend "$installed/native/darwin-arm64/canisend"
           cmp "dist/npm-native/canisend-$NPM_RELEASE_VERSION-aarch64-apple-darwin/SOURCE.tar.gz" "$installed/SOURCE.tar.gz"
@@ -1849,6 +1848,9 @@ jobs:
     permissions:
       contents: read
     steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '24'
@@ -1867,7 +1869,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/native"
           tar -xzf dist/npm-native/*.tar.gz -C "$RUNNER_TEMP/native"
           expected="$RUNNER_TEMP/native/canisend-$version-${{ matrix.target }}/canisend"
-          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/npm-registry" "canisend@$version"
+          bash packaging/npm/install-registry.sh "$version"
           installed="$RUNNER_TEMP/npm-registry/node_modules/canisend"
           cmp "$expected" "$installed/native/${{ matrix.native }}/canisend"
           "$installed/canisend.cjs" version --json | jq -e --arg version "$version" --arg target "${{ matrix.target }}" \
