@@ -9,8 +9,8 @@ installed-binary authority.
 - `v1.0.0-beta.1` is the latest publicly qualified checkpoint. It was built once from
   `6e1397b79031cad54e794ccdc9edca2153f23b3e`, independently reverified, and qualified against
   candidate run `33281162734`.
-- `1.0.0-beta.14` is the latest published version on npm `next`, Cargo, and PyPI. These testing
-  channels do not qualify a complete native checkpoint. See [release status](../../RELEASE.md).
+- [Beta.15](../../RELEASE.md#beta15-registry-publication) is available on npm `next`, crates.io
+  and PyPI. Full native qualification remains separate.
 - `v1.0.0-alpha.9`, `v1.0.0-alpha.8`, `v1.0.0-alpha.7`, and earlier tags remain immutable
   historical checkpoints. CLI development is active; GUI work and full native qualification
   remain paused.

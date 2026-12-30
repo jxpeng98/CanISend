@@ -2183,7 +2183,7 @@ warned about unwind table size. The first Windows run exposed CRLF from native
 jq. Reproduced the false failure, checked a genuine mismatch still failed and
 reran protected CI successfully.
 
-Fresh public npm and PyPI installations each passed doctor, the documented
+Fresh public npm, Cargo and PyPI installations each passed doctor, the documented
 walkthrough, nine protocol cases, the upgrade regression and dual-Pack correction
 through recovery and fresh export. Each kept the selected workspace in two
 directories across Codex and Claude Code registration and Antigravity and generic
@@ -2193,9 +2193,9 @@ compiled with Typst 0.15.1.
 
 For each public channel, ran the five fictional generic examples once with
 individual confirmations and once with explicit session opt-in. Reopened MCP
-after drafting. Across 20 completed flows, the simulated peer received eight
+after drafting. Across 30 completed flows, the simulated peer received eight
 forms per individual run and four per opt-in run. Reconnect required a fresh
-review form and export still required both confirmations. All 40 PDFs contained
+review form and export still required both confirmations. All 60 PDFs contained
 their full draft bodies after whitespace and Unicode normalization. These counts
 exclude CLI flags. They measure protocol prompts, not human effort or writing
 quality. No live applicant, model session or external submission was involved.
@@ -2206,6 +2206,13 @@ succeeded on attempt eight. Four packaging tests passed including transient
 runs. All eight merged Cargo archives compiled and installed from an isolated
 local registry. The resulting CLI passed the lifecycle checks and five generic
 fixtures. Its revision string is unknown, so the source check used each archive's
-VCS record. Public Cargo verification needs restored publisher access. The
-historical native freeze path comparison still has gaps predating this work.
+VCS record.
+
+After the credential update, the Cargo job published from the original commit.
+All eight public archives matched the local candidates and Cargo cache. The
+published CLI lockfile pinned all seven dependency checksums to the public index.
+A fresh locked install on Linux passed initialization, integrity checks and nine
+MCP tests. On macOS ARM64 the isolated crates.io install passed all 21 CLI tests
+with both compile-time and runtime binary paths set to the installed executable.
+The historical native freeze path comparison still has gaps predating this work.
 No historical evidence or human qualification was replaced.

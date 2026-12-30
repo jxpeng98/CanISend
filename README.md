@@ -36,7 +36,7 @@ The package includes the native CLI and its resources; no Rust toolchain is need
 ### Other installation options
 
 - **PyPI on Apple Silicon or Linux GNU x86_64/arm64** — run `python -m pip install canisend==1.0.0b15` in a virtual environment.
-- **Cargo** — `cargo install canisend --version 1.0.0-beta.14 --locked` installs the previous release. Beta.15 is pending on crates.io.
+- **Cargo** — `cargo install canisend --version '=1.0.0-beta.15' --locked` requires Rust 1.97 or newer and a C/C++ build toolchain.
 
 See [installation options](docs/guides/installation.md) for setup and upgrade commands.
 
@@ -118,10 +118,10 @@ your existing Typst drafts untouched. Managed PDFs use the built-in compiler.
 ## Current status
 
 The checked-in source version is `1.0.0-beta.15`. This release is available on
-npm `next` and PyPI. It lets you
-continue approvals and exports with an application's original Pack after an upgrade. If an
-academic draft has conflicting names, check the evidence, keep the verified `candidate-name`,
-remove conflicting `name` or `applicant-name` fields and review the revised draft.
+npm `next`, crates.io and PyPI. After an upgrade, you can continue approvals and exports
+with an application's original Pack. If an academic draft has conflicting names, check
+the evidence, keep the verified `candidate-name`, remove conflicting `name` or
+`applicant-name` fields and review the revised draft.
 Managed PDFs gain offline support for common Simplified Chinese characters. If a character
 cannot be displayed, rendering stops and reports the page. See the [release notes](release/RELEASE_NOTES.md).
 

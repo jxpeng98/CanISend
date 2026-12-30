@@ -1,6 +1,6 @@
 # Install CanISend
 
-Use npm or PyPI for Beta.15. Cargo currently provides Beta.14. GitHub Releases
+Install Beta.15 through npm, Cargo or PyPI. GitHub Releases
 hosts older native downloads for macOS, Linux and Windows.
 
 ## Install through npm
@@ -25,7 +25,7 @@ versions: the native downloads below are currently `v1.0.0-beta.1`.
 Requires Rust 1.97 or newer and a C/C++ build toolchain:
 
 ```sh
-cargo install canisend --version 1.0.0-beta.14 --locked
+cargo install canisend --version '=1.0.0-beta.15' --locked
 canisend version
 canisend doctor
 ```
